@@ -92,7 +92,6 @@ import { CurrentUserProvider } from "@/components/providers/current-user-provide
 import { AdminOverview } from "@/components/shared/admin-overview";
 import { AdminReportsView } from "@/components/shared/admin-reports-view";
 import { ChatView } from "@/components/shared/chat-view";
-import { OrderDetailView } from "@/components/shared/order-detail-view";
 import type { CurrentUserInfo } from "@/lib/current-user-info";
 
 /**
@@ -183,24 +182,7 @@ describe("demo buyer pages", () => {
   });
 });
 
-describe("demo order and auction detail pages", () => {
-  it("an order, from both sides, without a link to a real listing page", () => {
-    for (const perspective of ["buyer", "seller"] as const) {
-      const { container, unmount } = renderAs(
-        perspective,
-        <OrderDetailView orderId="o-1001" perspective={perspective} backHref="/x" />,
-      );
-      expect(screen.getByText("Order summary")).toBeInTheDocument();
-      expect(marketplaceLinks(container)).toEqual([]);
-      unmount();
-    }
-  });
-
-  it("an unknown order says so instead of crashing", () => {
-    renderAs("buyer", <OrderDetailView orderId="o-nope" perspective="buyer" backHref="/x" />);
-    expect(screen.getByText("Order not found")).toBeInTheDocument();
-  });
-
+describe("demo auction detail page", () => {
   it("the auction detail page", async () => {
     const { container } = renderAs("buyer", <AuctionDetailPage />);
     await waitFor(() => expect(container.textContent).toBeTruthy());

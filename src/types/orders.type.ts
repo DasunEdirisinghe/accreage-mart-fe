@@ -150,13 +150,44 @@ export interface SellerBankDetails {
   account_number: string | null;
 }
 
-/** get_order / place_order (`_order_detail`). */
+/**
+ * get_stock_impact, and `stock_impact` on the confirm / accept responses (D11): what the listing's
+ * stock looks like once every price-agreed order on it is paid. Informational, never blocks.
+ */
+export interface StockImpact {
+  unit: string | null;
+  stock_now: number;
+  /** Quantity of the listing's other confirmed / payment_review orders. */
+  held_by_others: number;
+  held_order_count: number;
+  this_order: number;
+  /** False once this order's quantity has come off the stock (paid) or it was cancelled. */
+  this_order_pending: boolean;
+  /** Can go negative. */
+  projected: number;
+  shortfall: number;
+}
+
+/** `stock_update` on a payment approval: the stock change it made (floored at 0, D11). */
+export interface StockUpdate {
+  unit: string;
+  stock_before: number;
+  quantity: number;
+  stock_after: number;
+  shortfall: number;
+}
+
+/** get_order / place_order and every order write (`_order_detail`). */
 export interface OrderDetail extends OrderSummary {
   offers: OrderOffer[];
   payment_proofs: PaymentProof[];
   /** Only once the price is locked and the seller has bank details. */
   seller_bank_details: SellerBankDetails | null;
   payment_details_pending: boolean;
+  /** confirm_order / respond_to_offer accept, for the seller. */
+  stock_impact?: StockImpact | null;
+  /** review_payment_proof approve. */
+  stock_update?: StockUpdate | null;
 }
 
 export interface OrderListResponse {
@@ -217,4 +248,28 @@ export interface BankDetailsFormState {
   message?: string;
   details?: MyBankDetails;
   errors?: Partial<Record<keyof SellerBankDetails, string[]>>;
+}
+
+// -- order detail writes (Story 8.7) ----------------------------------------------------------------
+
+/** Every order write returns the order as it is now, or a plain-words refusal. */
+export type OrderActionResult = { ok: true; order: OrderDetail } | { ok: false; error: string };
+
+export type OfferResponse = "accept" | "counter" | "decline";
+export type CancellationDecision = "accept" | "refuse";
+export type ProofDecision = "approve" | "reject";
+
+export const REJECT_CATEGORIES: readonly RejectCategory[] = [
+  "Slip unclear or incomplete",
+  "Payment not received",
+];
+
+/** The slip upload form's fields (multipart `file` plus the D10 payment details). */
+export type PaymentSlipField = "file" | "amount_paid" | "paid_on" | "paid_from_bank" | "transfer_reference" | "note";
+
+export interface PaymentSlipFormState {
+  ok?: boolean;
+  message?: string;
+  order?: OrderDetail;
+  errors?: Partial<Record<PaymentSlipField, string[]>>;
 }

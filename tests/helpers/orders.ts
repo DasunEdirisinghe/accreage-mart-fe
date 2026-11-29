@@ -1,4 +1,4 @@
-import type { OrderListResponse, OrderSummary } from "@/types/orders.type";
+import type { OrderDetail, OrderListResponse, OrderOffer, OrderSummary, PaymentProof } from "@/types/orders.type";
 
 /** A backend datetime (site wall-clock, Asia/Colombo) `ms` from now. */
 export function siteDateTimeIn(ms: number, now = Date.now()): string {
@@ -49,3 +49,43 @@ export function makeOrder(overrides: Partial<OrderSummary> = {}): OrderSummary {
 export function makeOrderList(items: OrderSummary[], overrides: Partial<OrderListResponse> = {}): OrderListResponse {
   return { items, total: items.length, page: 1, page_size: 20, has_more: false, ...overrides };
 }
+
+export function makeOrderDetail(overrides: Partial<OrderDetail> = {}): OrderDetail {
+  return {
+    ...makeOrder(),
+    offers: [],
+    payment_proofs: [],
+    seller_bank_details: null,
+    payment_details_pending: false,
+    ...overrides,
+  };
+}
+
+export function makeProof(overrides: Partial<PaymentProof> = {}): PaymentProof {
+  return {
+    name: "PPF-00001",
+    order: "ORD-00001",
+    file: "/private/files/ppf-0123456789abcdef0123456789abcdef.jpg",
+    status: "Submitted",
+    submitted_on: "2026-11-21 09:00:00",
+    amount_paid: 15000,
+    paid_on: "2026-11-21",
+    paid_from_bank: "Bank of Ceylon",
+    transfer_reference: "TRX-778",
+    note: null,
+    reviewed_on: null,
+    reject_category: null,
+    reject_reason: null,
+    reviewer_role: null,
+    expected_amount: 15000,
+    amount_matches: true,
+    ...overrides,
+  };
+}
+
+export function makeOffer(overrides: Partial<OrderOffer> = {}): OrderOffer {
+  return { name: "OFR-00001", party: "Buyer", unit_price: 120, offered_on: "2026-11-20 10:00:00", outcome: "Open", ...overrides };
+}
+
+/** A confirmed order the buyer must pay, with the seller's bank details. */
+export const BANK = { bank_name: "Bank of Ceylon", bank_branch: "Kandy", account_name: "Test Farms", account_number: "1234567890" };

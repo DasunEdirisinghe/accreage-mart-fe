@@ -52,8 +52,12 @@ const REAL_PATHS = [
   "app/seller/auctions",
   "app/admin/auctions",
   "app/buyer/bids",
-  "app/buyer/orders/page.tsx",
-  "app/seller/orders/page.tsx",
+  "app/buyer/orders",
+  "app/seller/orders",
+  "app/api/orders",
+  "components/shared/order-detail-view.tsx",
+  "lib/order-actions.ts",
+  "lib/payment-slip.ts",
   "app/seller/listings/new",
   "lib/order-status.ts",
   "hooks/use-deadline-refresh.ts",
@@ -126,5 +130,21 @@ describe("the retired mock listing code is gone", () => {
     expect(files).not.toContain("components/shared/listing-card.tsx");
     expect(files).not.toContain("components/shared/listing-gallery.tsx");
     expect(files).not.toContain("lib/services/auctions.ts");
+  });
+});
+
+describe("the retired mock order detail code is gone (Story 8.7)", () => {
+  it("leaves only what /admin/payments still needs until Story 8.8", () => {
+    const orders = readFileSync(join(ROOT, "lib/services/orders.ts"), "utf8");
+    for (const gone of ["getOrderDetails", "setOrderStatus", "uploadPaymentProof", "ORDER_STATUS_LABEL", "ORDER_STATUS_VARIANT"]) {
+      expect(orders, `${gone} should be deleted`).not.toMatch(new RegExp(`\\b${gone}\\b`));
+    }
+  });
+
+  it("has no mock review form on the order page (D12)", () => {
+    const engagement = readFileSync(join(ROOT, "lib/services/engagement.ts"), "utf8");
+    expect(engagement).not.toMatch(/\bsubmitReview\b/);
+    const view = readFileSync(join(ROOT, "components/shared/order-detail-view.tsx"), "utf8");
+    expect(view).not.toMatch(/services\/engagement|Rate this transaction/);
   });
 });

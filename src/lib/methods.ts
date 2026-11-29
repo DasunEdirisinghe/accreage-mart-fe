@@ -156,4 +156,30 @@ export enum ORDER_METHODS {
   GET_MY_BANK_DETAILS = "accreage_mart.api.orders.get_my_bank_details",
   /** Save the caller's bank details; all four fields required. Starts any pending payment clocks. Verified seller. */
   UPDATE_MY_BANK_DETAILS = "accreage_mart.api.orders.update_my_bank_details",
+  /** Accept / counter (price) / decline (optional reason) the open offer. The party whose turn it is. */
+  RESPOND_TO_OFFER = "accreage_mart.api.orders.respond_to_offer",
+  /** Confirm a listed-price order (needs bank details); returns stock_impact. Seller. */
+  CONFIRM = "accreage_mart.api.orders.confirm_order",
+  /** Turn down a listed-price order (optional reason); cancels it. Seller. */
+  DECLINE = "accreage_mart.api.orders.decline_order",
+  /** Stock now / held by other orders / projected after this one (D11). Seller / Staff. */
+  GET_STOCK_IMPACT = "accreage_mart.api.orders.get_stock_impact",
+  /** Cancel per D5 + D13 (reason required for seller / staff). Buyer, seller or staff. */
+  CANCEL = "accreage_mart.api.orders.cancel_order",
+  /** Ask the seller to cancel a confirmed order with no slip (reason required). Buyer. */
+  REQUEST_CANCELLATION = "accreage_mart.api.orders.request_cancellation",
+  /** Accept (cancels) or refuse (optional reason) the buyer's cancellation request. Seller. */
+  RESOLVE_CANCELLATION_REQUEST = "accreage_mart.api.orders.resolve_cancellation_request",
+  /** After a rejected slip, ask staff to cancel (reason required, D13). Seller. */
+  REQUEST_STAFF_CANCELLATION = "accreage_mart.api.orders.request_staff_cancellation",
+  /** Multipart `file` (JPG/PNG/PDF, 5 MB) + payment details on a confirmed order. Buyer. */
+  UPLOAD_PAYMENT_PROOF = "accreage_mart.api.orders.upload_payment_proof",
+  /** Approve (-> paid, stock drops) or reject (category + reason) the waiting slip. Seller / Staff. */
+  REVIEW_PAYMENT_PROOF = "accreage_mart.api.orders.review_payment_proof",
+  /** paid -> delivered; starts the buyer's 7-day confirm window. Seller. */
+  MARK_DELIVERED = "accreage_mart.api.orders.mark_delivered",
+  /** delivered -> completed; makes the invoice. Buyer. */
+  CONFIRM_RECEIVED = "accreage_mart.api.orders.confirm_received",
+  /** The completed order's invoice PDF (a file download, not JSON). Buyer, seller or staff. */
+  GET_INVOICE = "accreage_mart.api.orders.get_invoice",
 }

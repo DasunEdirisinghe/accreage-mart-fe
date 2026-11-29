@@ -6,48 +6,9 @@
 
 import { mutate, nextId } from "@/lib/store";
 import type { DB } from "@/lib/store";
-import type { Sentiment, InquiryStatus } from "@/lib/types";
+import type { InquiryStatus } from "@/lib/types";
 
 /* ------------------------------- reviews ------------------------------- */
-
-/** Naive stand-in for the AI sentiment model (SRS 2.8 REQ-3). */
-export function analyzeSentiment(text: string, rating: number): Sentiment {
-  const negativeWords = ["bad", "poor", "late", "delay", "fraud", "worst", "cancel", "damaged", "rotten"];
-  const hit = negativeWords.some((w) => text.toLowerCase().includes(w));
-  if (rating <= 2 || hit) return "negative";
-  if (rating >= 4) return "positive";
-  return "neutral";
-}
-
-export function submitReview(
-  orderId: string,
-  sellerId: string,
-  buyerId: string,
-  rating: number,
-  comment: string
-): void {
-  const sentiment = analyzeSentiment(comment, rating);
-  mutate((db) => {
-    db.reviews.unshift({
-      id: nextId("r"),
-      orderId,
-      sellerId,
-      buyerId,
-      rating,
-      comment,
-      sentiment,
-      flagged: sentiment === "negative" && rating <= 1,
-      createdAt: new Date().toISOString(),
-    });
-    // dynamic trust score update (SRS 2.8 REQ-4)
-    const seller = db.sellerProfiles.find((s) => s.id === sellerId);
-    if (seller) {
-      const ratings = db.reviews.filter((r) => r.sellerId === sellerId).map((r) => r.rating);
-      const avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
-      seller.trustScore = Math.round(avg * 10) / 10;
-    }
-  });
-}
 
 export function setReviewFlag(reviewId: string, flagged: boolean): void {
   mutate((db) => {
