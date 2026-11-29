@@ -14,3 +14,10 @@ export enum LISTING_TAGS {
   /** The signed-in seller's own listings. */
   MINE = "listing:mine",
 }
+
+export enum ORDER_TAGS {
+  /** The signed-in user's order lists and dashboard order widgets. */
+  MINE = "order:mine",
+  /** The signed-in seller's bank details. */
+  BANK_DETAILS = "order:bank-details",
+}

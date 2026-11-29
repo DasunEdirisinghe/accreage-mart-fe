@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatLKR, initials, timeAgo, timeRemaining } from "@/lib/utils";
+import { formatCountdown, formatDate, formatLKR, initials, timeAgo, timeRemaining } from "@/lib/utils";
 
 /**
  * Smoke test proving the Vitest harness runs (Epic 01, Story 1.1).
@@ -52,5 +52,24 @@ describe("timeRemaining", () => {
   it("counts days ahead for a future timestamp", () => {
     const threeDays = new Date(Date.now() + 3 * 86400000 + 3600000).toISOString();
     expect(timeRemaining(threeDays)).toMatch(/^3d \d+h left$/);
+  });
+});
+
+describe("formatCountdown", () => {
+  it.each([
+    [3 * 86_400_000 + 4 * 3_600_000, "3d 4h left"],
+    [31 * 3_600_000 + 12 * 60_000, "1d 7h left"],
+    [4 * 3_600_000 + 12 * 60_000 + 30_000, "4h 12m left"],
+    [3_600_000, "1h 0m left"],
+    [12 * 60_000 + 5_000, "12m 05s left"],
+    [59_000, "0m 59s left"],
+  ])("%d ms -> %s", (ms, expected) => {
+    expect(formatCountdown(ms)).toBe(expected);
+  });
+
+  it("is null at or past zero", () => {
+    expect(formatCountdown(0)).toBeNull();
+    expect(formatCountdown(-5)).toBeNull();
+    expect(formatCountdown(Number.NaN)).toBeNull();
   });
 });

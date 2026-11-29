@@ -7,23 +7,23 @@ import { Package, Gavel, Star, Wallet, ArrowRight } from "lucide-react";
 import { useDB } from "@/hooks/use-db";
 import { useCurrentUser } from "@/components/providers/current-user-provider";
 import { getBuyerBids } from "@/app/actions/auctions";
-import { ORDER_STATUS_LABEL, ORDER_STATUS_VARIANT } from "@/lib/services/orders";
-import { formatLKR, formatDate } from "@/lib/utils";
+import { formatLKR } from "@/lib/utils";
+import { useOrderDashboard } from "@/hooks/use-order-dashboard";
+import { RecentOrdersCard } from "@/components/pages/orders/recent-orders-card";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { LatestListings } from "@/components/pages/marketplace/latest-listings";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
 import type { BuyerBidItem } from "@/types/auctions.type";
 
 export default function BuyerDashboard() {
   const db = useDB();
   const { user, buyerProfile } = useCurrentUser();
   const [myBids, setMyBids] = React.useState<BuyerBidItem[]>([]);
+  const orders = useOrderDashboard("buyer");
+  const o = orders.data;
 
   React.useEffect(() => {
     getBuyerBids().then((data) => setMyBids(data?.items ?? []));
@@ -31,12 +31,7 @@ export default function BuyerDashboard() {
 
   if (!buyerProfile) return null;
 
-  const myOrders = db.orders.filter((o) => o.buyerId === buyerProfile.id);
-  const active = myOrders.filter((o) => !["completed", "cancelled"].includes(o.status));
   const liveBids = myBids.filter((b) => b.status === "live");
-  const spend = myOrders
-    .filter((o) => ["paid", "completed"].includes(o.status))
-    .reduce((s, o) => s + o.totalPrice, 0);
   const myReviews = db.reviews.filter((r) => r.buyerId === buyerProfile.id);
 
   return (
@@ -51,57 +46,19 @@ export default function BuyerDashboard() {
       </PageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active orders" value={String(active.length)} icon={Package} sub={`${myOrders.length} total orders`} />
+        <StatCard
+          label="Active orders"
+          value={o ? String(o.active) : "–"}
+          icon={Package}
+          sub={o ? (o.actionNeeded > 0 ? `${o.actionNeeded} waiting on you` : `${o.total} total orders`) : "Loading…"}
+        />
         <StatCard label="Live bids" value={String(liveBids.length)} icon={Gavel} sub={`${myBids.length} bids placed`} />
-        <StatCard label="Total spend" value={formatLKR(spend)} icon={Wallet} sub="Paid & completed orders" />
+        <StatCard label="Total spend" value={o ? formatLKR(o.value) : "–"} icon={Wallet} sub="Orders with payment approved" />
         <StatCard label="Reviews given" value={String(myReviews.length)} icon={Star} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-3">
-            <CardTitle className="text-base">Recent orders</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/buyer/orders">
-                All orders <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {myOrders.slice(0, 5).map((o) => {
-                  const listing = db.listings.find((l) => l.id === o.listingId);
-                  return (
-                    <TableRow key={o.id}>
-                      <TableCell>
-                        <Link href={`/buyer/orders/${o.id}`} className="hover:text-primary hover:underline">
-                          <span className="font-medium">{listing?.title.slice(0, 28)}…</span>
-                          <span className="block text-xs text-muted-foreground">
-                            {o.id} · {formatDate(o.createdAt)}
-                          </span>
-                        </Link>
-                      </TableCell>
-                      <TableCell className="font-medium">{formatLKR(o.totalPrice)}</TableCell>
-                      <TableCell>
-                        <Badge variant={ORDER_STATUS_VARIANT[o.status]}>
-                          {ORDER_STATUS_LABEL[o.status].split(", ")[0]}
-                        </Badge>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <RecentOrdersCard perspective="buyer" title="Recent orders" data={orders.data} reload={orders.reload} />
 
         <Card>
           <CardHeader className="flex-row items-center justify-between pb-3">

@@ -52,6 +52,12 @@ const REAL_PATHS = [
   "app/seller/auctions",
   "app/admin/auctions",
   "app/buyer/bids",
+  "app/buyer/orders/page.tsx",
+  "app/seller/orders/page.tsx",
+  "app/seller/listings/new",
+  "lib/order-status.ts",
+  "hooks/use-deadline-refresh.ts",
+  "hooks/use-order-dashboard.ts",
 ];
 
 /** Real pages that still show one demo thing alongside real data. Each is listed with why. */

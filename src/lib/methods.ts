@@ -140,3 +140,20 @@ export enum MARKETPLACE_METHODS {
   /** A seller's public card by opaque public id (never an email). Guest. */
   PUBLIC_SELLER = "accreage_mart.api.marketplace.get_public_seller",
 }
+
+export enum ORDER_METHODS {
+  /** Order a Direct listing at the listed price, or with a lower offer (opens a negotiation). Buyer. */
+  PLACE = "accreage_mart.api.orders.place_order",
+  /** One order with offers, payment slips and (once the price is locked) the seller's bank details. Its buyer, seller or staff. */
+  GET = "accreage_mart.api.orders.get_order",
+  /** The caller's own orders, newest first, optional status filter. Buyer. */
+  LIST_BUYER = "accreage_mart.api.orders.list_buyer_orders",
+  /** Orders on the caller's listings, newest first, optional status filter. Verified seller. */
+  LIST_SELLER = "accreage_mart.api.orders.list_seller_orders",
+  /** Order counts by status and sales figures (seller scope or platform). Seller / Staff. */
+  STATS = "accreage_mart.api.orders.get_order_stats",
+  /** The caller's own bank details (where buyers pay). Verified seller. */
+  GET_MY_BANK_DETAILS = "accreage_mart.api.orders.get_my_bank_details",
+  /** Save the caller's bank details; all four fields required. Starts any pending payment clocks. Verified seller. */
+  UPDATE_MY_BANK_DETAILS = "accreage_mart.api.orders.update_my_bank_details",
+}

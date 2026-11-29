@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { PublicListingGallery } from "@/components/pages/marketplace/public-listing-gallery";
+import { OrderPanel } from "@/components/pages/orders/order-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -45,7 +46,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 /** One listing, as this viewer may see it. Server-rendered; only the photo gallery is interactive. */
 export function PublicListingDetail({ data }: { data: PublicListingResponse }) {
-  const { listing, message, viewer } = data;
+  const { listing, message, viewer, accepting_orders } = data;
   if (!listing) return <ListingUnavailable message={message} />;
 
   const isAuction = listing.selling_type === "Auction";
@@ -181,9 +182,18 @@ export function PublicListingDetail({ data }: { data: PublicListingResponse }) {
                       <Badge variant="destructive">Out of stock</Badge>
                     )}
                   </div>
-                  <Button className="w-full" size="lg" disabled>
-                    {listing.in_stock ? "Ordering opens soon" : "Out of stock"}
-                  </Button>
+                  <OrderPanel
+                    listing={{
+                      name: listing.name,
+                      unit: listing.unit,
+                      price_per_unit: listing.price_per_unit ?? 0,
+                      min_order_qty: listing.min_order_qty,
+                      quantity_available: listing.quantity_available,
+                    }}
+                    viewer={viewer}
+                    acceptingOrders={accepting_orders}
+                    inStock={listing.in_stock}
+                  />
                 </>
               )}
             </CardContent>

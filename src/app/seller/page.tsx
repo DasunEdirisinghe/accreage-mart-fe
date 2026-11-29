@@ -7,7 +7,8 @@ import { Package, Tags, Wallet, Star, ArrowRight, Plus, BrainCircuit } from "luc
 import { getMyListings } from "@/app/actions/listings";
 import { useDB } from "@/hooks/use-db";
 import { useCurrentUser } from "@/components/providers/current-user-provider";
-import { ORDER_STATUS_LABEL, ORDER_STATUS_VARIANT } from "@/lib/services/orders";
+import { useOrderDashboard } from "@/hooks/use-order-dashboard";
+import { RecentOrdersCard } from "@/components/pages/orders/recent-orders-card";
 import { statusLabel, statusTone, stockLabel } from "@/lib/listing-status";
 import { formatLKR, formatDate } from "@/lib/utils";
 import type { MyListingsResponse } from "@/types/listing.type";
@@ -25,8 +26,10 @@ export default function SellerDashboard() {
   const db = useDB();
   const { user, sellerProfile } = useCurrentUser();
 
-  // Listings are real (Frappe-backed); orders, revenue and the forecast below are still demo data.
+  // Listings and orders are real (Frappe-backed); the forecast and trust score are still demo data.
   const [mine, setMine] = React.useState<MyListingsResponse | null>(null);
+  const orders = useOrderDashboard("seller");
+  const o = orders.data;
   React.useEffect(() => {
     let cancelled = false;
     getMyListings({ page_size: 5 }).then((result) => {
@@ -40,15 +43,6 @@ export default function SellerDashboard() {
   if (!sellerProfile) return null;
 
   const totalListings = mine ? Object.values(mine.counts).reduce((sum, count) => sum + count, 0) : 0;
-  const myOrders = db.orders.filter((o) => o.sellerId === sellerProfile.id);
-  const revenue = myOrders
-    .filter((o) => ["paid", "completed"].includes(o.status))
-    .reduce((s, o) => s + o.totalPrice, 0);
-  const pendingActions =
-    myOrders.filter((o) => o.status === "pending_confirmation").length +
-    db.paymentProofs.filter(
-      (p) => p.status === "submitted" && myOrders.some((o) => o.id === p.orderId)
-    ).length;
   const forecast = db.forecasts[0];
 
   return (
@@ -66,8 +60,13 @@ export default function SellerDashboard() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active listings" value={mine ? String(mine.counts.live) : "–"} icon={Tags} sub={mine ? `${totalListings} total` : "Loading…"} />
-        <StatCard label="Orders to action" value={String(pendingActions)} icon={Package} sub="Confirmations + payment reviews" />
-        <StatCard label="Revenue" value={formatLKR(revenue)} icon={Wallet} sub="Paid & completed" />
+        <StatCard
+          label="Orders to action"
+          value={o ? String(o.actionNeeded) : "–"}
+          icon={Package}
+          sub={o ? `${o.active} open orders` : "Loading…"}
+        />
+        <StatCard label="Revenue" value={o ? formatLKR(o.value) : "–"} icon={Wallet} sub="Orders with payment approved" />
         <StatCard label="Trust score" value={sellerProfile.trustScore.toFixed(1)} icon={Star} sub={`${sellerProfile.totalSales} completed sales`} />
       </div>
 
@@ -96,40 +95,7 @@ export default function SellerDashboard() {
           </CardContent>
         </Card>
 
-        {/* recent orders */}
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-3">
-            <CardTitle className="text-base">Incoming orders</CardTitle>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/seller/orders">
-                All <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {myOrders.slice(0, 5).map((o) => {
-              const listing = db.listings.find((l) => l.id === o.listingId);
-              const buyer = db.buyerProfiles.find((b) => b.id === o.buyerId);
-              return (
-                <Link
-                  key={o.id}
-                  href={`/seller/orders/${o.id}`}
-                  className="flex items-center justify-between gap-3 rounded-md border p-3 transition-colors hover:bg-secondary/50"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{listing?.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {buyer?.businessName} · {formatLKR(o.totalPrice)}
-                    </p>
-                  </div>
-                  <Badge variant={ORDER_STATUS_VARIANT[o.status]} className="shrink-0">
-                    {ORDER_STATUS_LABEL[o.status].split(", ")[0]}
-                  </Badge>
-                </Link>
-              );
-            })}
-          </CardContent>
-        </Card>
+        <RecentOrdersCard perspective="seller" title="Incoming orders" data={orders.data} reload={orders.reload} />
       </div>
 
       {/* listings snapshot */}

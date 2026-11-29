@@ -73,3 +73,21 @@ export function fromBackendDateTime(value: string | null | undefined): string {
   if (!value) return "";
   return `${value.slice(0, 10)}T${value.slice(11, 16)}`;
 }
+
+/** Sri Lanka has used UTC+05:30 all year since 2006 (no daylight saving). */
+const SITE_UTC_OFFSET = "+05:30";
+
+/**
+ * Epoch milliseconds of a backend datetime. Frappe sends the site's wall-clock time without a
+ * zone ("YYYY-MM-DD HH:MM:SS[.ffffff]"); it is read as Sri Lanka time whatever the browser's own
+ * zone is. A value that already carries a zone ("Z", "+hh:mm") is read as is. NaN when unreadable.
+ */
+export function siteTimeMs(value: string): number {
+  const text = value.trim().replace(" ", "T");
+  if (/(Z|[+-]\d{2}:?\d{2})$/.test(text)) return Date.parse(text);
+  const match = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}:\d{2})(?::(\d{2}))?(?:\.(\d+))?)?$/.exec(text);
+  if (!match) return Number.NaN;
+  const [, date, hm = "00:00", seconds = "00", fraction = ""] = match;
+  const millis = fraction.slice(0, 3).padEnd(3, "0");
+  return Date.parse(`${date}T${hm}:${seconds}.${millis}${SITE_UTC_OFFSET}`);
+}

@@ -27,15 +27,25 @@ export function formatDateTime(iso: string): string {
   });
 }
 
-export function timeRemaining(endIso: string): string {
-  const diff = new Date(endIso).getTime() - Date.now();
-  if (diff <= 0) return "Ended";
-  const d = Math.floor(diff / 86400000);
-  const h = Math.floor((diff % 86400000) / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
+const HOUR_MS = 3_600_000;
+
+/**
+ * Countdown text for `ms` still to go: "3d 4h left", "4h 12m left", and minutes + seconds in the
+ * last hour ("12m 05s left"). Null once nothing is left.
+ */
+export function formatCountdown(ms: number): string | null {
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  const d = Math.floor(ms / 86_400_000);
+  const h = Math.floor((ms % 86_400_000) / HOUR_MS);
+  const m = Math.floor((ms % HOUR_MS) / 60_000);
   if (d > 0) return `${d}d ${h}h left`;
   if (h > 0) return `${h}h ${m}m left`;
-  return `${m}m left`;
+  const s = Math.floor((ms % 60_000) / 1000);
+  return `${m}m ${String(s).padStart(2, "0")}s left`;
+}
+
+export function timeRemaining(endIso: string): string {
+  return formatCountdown(new Date(endIso).getTime() - Date.now()) ?? "Ended";
 }
 
 /** Short relative time ("2h ago", "3d ago"), falling back to a plain date past a week out. */

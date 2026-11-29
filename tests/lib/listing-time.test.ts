@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  siteTimeMs,
   fromBackendDateTime,
   hoursBetween,
   siteNow,
@@ -67,5 +68,22 @@ describe("backend date-time conversion", () => {
     expect(fromBackendDateTime("2026-10-07 10:30:00.000000")).toBe("2026-10-07T10:30");
     expect(fromBackendDateTime(null)).toBe("");
     expect(fromBackendDateTime(undefined)).toBe("");
+  });
+});
+
+describe("siteTimeMs", () => {
+  it("reads a backend datetime as Sri Lanka time (UTC+05:30), whatever the browser zone", () => {
+    expect(siteTimeMs("2026-11-29 15:30:00")).toBe(Date.parse("2026-11-29T10:00:00Z"));
+    expect(siteTimeMs("2026-11-29 15:30:00.123456")).toBe(Date.parse("2026-11-29T10:00:00.123Z"));
+    expect(siteTimeMs("2026-11-29T15:30")).toBe(Date.parse("2026-11-29T10:00:00Z"));
+  });
+
+  it("keeps an explicit zone", () => {
+    expect(siteTimeMs("2026-11-29T10:00:00Z")).toBe(Date.parse("2026-11-29T10:00:00Z"));
+    expect(siteTimeMs("2026-11-29T15:30:00+05:30")).toBe(Date.parse("2026-11-29T10:00:00Z"));
+  });
+
+  it("is NaN for something unreadable", () => {
+    expect(siteTimeMs("soon")).toBeNaN();
   });
 });

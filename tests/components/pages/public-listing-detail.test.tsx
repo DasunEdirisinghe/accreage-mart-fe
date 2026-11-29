@@ -1,6 +1,14 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// The order panel reads who is signed in; these tests look as a guest (the panel's own cases
+// are in tests/components/pages/orders/order-form.test.tsx).
+vi.mock("@/components/providers/current-user-provider", () => ({
+  useCurrentUser: () => ({ user: null, sellerProfile: null, buyerProfile: null, account: null, logout: vi.fn() }),
+}));
+vi.mock("@/app/actions/orders", () => ({ placeOrder: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 import { ListingUnavailable, PublicListingDetail } from "@/components/pages/marketplace/public-listing-detail";
 import { makeAuctionCard, makePublicListing, makeResponse } from "../../helpers/marketplace";
@@ -46,9 +54,13 @@ describe("PublicListingDetail: a Direct listing", () => {
     expect(screen.queryByText("SLS organic 1234")).not.toBeInTheDocument();
   });
 
-  it("cannot be ordered yet, and says so", () => {
+  it("asks a guest to log in as a buyer to order, and comes back here after", () => {
     render(<PublicListingDetail data={makeResponse()} />);
-    expect(screen.getByRole("button", { name: "Ordering opens soon" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: /Log in as a buyer to order/ })).toHaveAttribute(
+      "href",
+      `/login?next=${encodeURIComponent("/marketplace/LST-00001")}`,
+    );
+    expect(screen.queryByRole("button", { name: "Ordering opens soon" })).not.toBeInTheDocument();
   });
 
   it("shows out of stock and disables the button", () => {

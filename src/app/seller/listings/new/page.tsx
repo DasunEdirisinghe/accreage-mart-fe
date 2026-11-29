@@ -2,11 +2,15 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
 import { getListingCategories } from "@/app/actions/listings";
+import { getMyBankDetails } from "@/app/actions/orders";
+import { BankDetailsNotice } from "@/components/pages/orders/bank-details-banner";
 import { ListingForm } from "@/components/pages/listings/listing-form";
 import { Button } from "@/components/ui/button";
 
 export default async function NewListingPage() {
-  const categories = await getListingCategories();
+  const [categories, bank] = await Promise.all([getListingCategories(), getMyBankDetails()]);
+  // D16: no listing without bank details (the backend refuses it too). Unknown -> show the form.
+  const blocked = bank !== null && !bank.complete;
 
   return (
     <>
@@ -23,7 +27,7 @@ export default async function NewListingPage() {
         </p>
       </div>
 
-      <ListingForm mode="create" categories={categories} />
+      {blocked ? <BankDetailsNotice /> : <ListingForm mode="create" categories={categories} />}
     </>
   );
 }

@@ -11,6 +11,8 @@ import {
   UserRound,
 } from "lucide-react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { BankDetailsBanner } from "@/components/pages/orders/bank-details-banner";
+import { BankDetailsProvider } from "@/components/pages/orders/bank-details-context";
 
 const NAV = [
   { href: "/seller", label: "Dashboard", icon: LayoutDashboard },
@@ -26,7 +28,10 @@ const NAV = [
 export default function SellerLayout({ children }: { children: React.ReactNode }) {
   return (
     <DashboardShell title="Seller" nav={NAV}>
-      {children}
+      <BankDetailsProvider>
+        <BankDetailsBanner />
+        {children}
+      </BankDetailsProvider>
     </DashboardShell>
   );
 }

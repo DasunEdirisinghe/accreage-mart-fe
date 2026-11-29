@@ -35,6 +35,9 @@ vi.mock("@/app/actions/listing-review", () => ({
     has_more: false,
   })),
 }));
+vi.mock("@/app/actions/orders", () => ({
+  getOrderDashboard: vi.fn(async () => ({ recent: [], total: 0, active: 2, actionNeeded: 1, value: 5000 })),
+}));
 vi.mock("@/app/actions/marketplace", () => ({
   getMarketplace: vi.fn(async () => ({ items: [], total: 0, page: 1, page_size: 4, has_more: false })),
 }));
@@ -82,10 +85,8 @@ import AuctionDetailPage from "@/app/(site)/auctions/[id]/page";
 import AdminAuctionApprovalsPage from "@/app/admin/auctions/page";
 import BuyerBidsPage from "@/app/buyer/bids/page";
 import BuyerDashboard from "@/app/buyer/page";
-import BuyerOrdersPage from "@/app/buyer/orders/page";
 import SellerAuctionsPage from "@/app/seller/auctions/page";
 import SellerDashboard from "@/app/seller/page";
-import SellerOrdersPage from "@/app/seller/orders/page";
 import SellerReportsPage from "@/app/seller/reports/page";
 import { CurrentUserProvider } from "@/components/providers/current-user-provider";
 import { AdminOverview } from "@/components/shared/admin-overview";
@@ -126,19 +127,13 @@ beforeEach(() => {
 });
 
 describe("demo seller pages", () => {
-  it("dashboard: real listing numbers beside demo orders and forecast", async () => {
+  it("dashboard: real listing and order numbers beside the demo forecast", async () => {
     const { container } = renderAs("seller", <SellerDashboard />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Welcome/);
     // Active listings come from the real backend (mocked here), not the mock store.
     await waitFor(() => expect(screen.getByText("Active listings").parentElement).toHaveTextContent("4"));
     expect(screen.getByText("Incoming orders")).toBeInTheDocument();
-    expect(marketplaceLinks(container)).toEqual([]);
-  });
-
-  it("orders", () => {
-    const { container } = renderAs("seller", <SellerOrdersPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(container.querySelectorAll('a[href^="/seller/orders/"]').length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getByText("Orders to action").parentElement).toHaveTextContent("1"));
     expect(marketplaceLinks(container)).toEqual([]);
   });
 
@@ -170,12 +165,6 @@ describe("demo buyer pages", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Welcome/);
     expect(screen.getByText("New on the marketplace")).toBeInTheDocument();
     await waitFor(() => expect(getMarketplace).toHaveBeenCalled());
-    expect(marketplaceLinks(container)).toEqual([]);
-  });
-
-  it("orders", () => {
-    const { container } = renderAs("buyer", <BuyerOrdersPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(marketplaceLinks(container)).toEqual([]);
   });
 

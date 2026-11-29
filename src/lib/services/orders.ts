@@ -1,9 +1,8 @@
 /**
- * Order & payment-proof service, mock implementation (SRS 2.5).
- * WIRING LATER:
- *   POST /api/resource/Order
- *   PUT  /api/resource/Order/<id>
- *   POST /api/method/accreage.api.upload_payment_proof (multipart)
+ * Order & payment-proof service, mock implementation (SRS 2.5) — being retired (Epic 08).
+ * Placing orders and the buyer/seller order lists + dashboard widgets are real since Story 8.6
+ * (src/app/actions/orders.ts). What is left here only feeds the mock order detail view (8.7) and
+ * the admin payments / overview / reports pages (8.8), which delete it.
  */
 
 import { mutate, nextId } from "@/lib/store";
@@ -35,62 +34,6 @@ export function getOrderDetails(db: DB, orderId: string): OrderDetails | null {
     sellerName: seller?.businessName ?? "Unknown seller",
     proof,
   };
-}
-
-/** REQ 2.5-1: quantity must meet the seller's minimum. */
-export function placeOrder(
-  listingId: string,
-  buyerProfileId: string,
-  quantity: number
-): { ok: boolean; orderId?: string; error?: string } {
-  let result: { ok: boolean; orderId?: string; error?: string } = { ok: false };
-  mutate((db) => {
-    const listing = db.listings.find((l) => l.id === listingId);
-    if (!listing || listing.status !== "approved") {
-      result = { ok: false, error: "MockListing is not available." };
-      return;
-    }
-    if (quantity < listing.minOrderQty) {
-      result = {
-        ok: false,
-        error: `Minimum order quantity is ${listing.minOrderQty} ${listing.unit}.`,
-      };
-      return;
-    }
-    if (quantity > listing.quantityAvailable) {
-      result = {
-        ok: false,
-        error: `Only ${listing.quantityAvailable} ${listing.unit} available.`,
-      };
-      return;
-    }
-    const id = nextId("o");
-    db.orders.unshift({
-      id,
-      listingId,
-      buyerId: buyerProfileId,
-      sellerId: listing.sellerId,
-      quantity,
-      unitPrice: listing.pricePerUnit,
-      totalPrice: quantity * listing.pricePerUnit,
-      status: "pending_confirmation",
-      createdAt: new Date().toISOString(),
-    });
-    const seller = db.sellerProfiles.find((s) => s.id === listing.sellerId);
-    if (seller) {
-      db.notifications.unshift({
-        id: nextId("n"),
-        userId: seller.userId,
-        type: "order",
-        message: `New order ${id} received for ${listing.title} (${quantity} ${listing.unit}).`,
-        channel: "in_app",
-        read: false,
-        sentAt: new Date().toISOString(),
-      });
-    }
-    result = { ok: true, orderId: id };
-  });
-  return result;
 }
 
 export function setOrderStatus(orderId: string, status: OrderStatus): void {
