@@ -222,6 +222,57 @@ describe("OrderDetailView", () => {
     expect(screen.getByLabelText("Bank you paid from")).toHaveValue("Sampath");
   });
 
+  it("never lets a background refresh that started before a write put the old order back", async () => {
+    const order = makeOrderDetail({
+      status: "negotiating",
+      action_by: "seller",
+      status_deadline: siteDateTimeIn(40 * 3_600_000, NOW),
+      offers: [makeOffer({ name: "OFR-1", party: "Buyer", unit_price: 130 })],
+    });
+    const countered = {
+      ...order,
+      action_by: "buyer" as const,
+      offers: [
+        makeOffer({ name: "OFR-1", party: "Buyer", unit_price: 130, outcome: "Countered" as const }),
+        makeOffer({ name: "OFR-2", party: "Seller", unit_price: 140 }),
+      ],
+    };
+    // The background fetch starts first and only answers after the counter has landed.
+    let answerStale!: (value: OrderDetail) => void;
+    actions.getOrder.mockReturnValueOnce(new Promise<OrderDetail>((resolve) => (answerStale = resolve)));
+    let answerCounter!: (value: unknown) => void;
+    actions.respondToOffer.mockReturnValueOnce(new Promise((resolve) => (answerCounter = resolve)));
+
+    show(order, "seller");
+    await act(async () => vi.advanceTimersByTime(ORDER_REFRESH_MS));
+    expect(actions.getOrder).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole("button", { name: /Counter offer/ }));
+    fireEvent.change(screen.getByLabelText("Your price per kg (Rs)"), { target: { value: "140" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send counter offer" }));
+    await act(async () => answerCounter({ ok: true, order: countered }));
+    expect(screen.getByRole("heading", { level: 2 })).not.toHaveTextContent("Respond to the buyer's offer");
+
+    await act(async () => answerStale(order));
+    expect(screen.getByRole("heading", { level: 2 })).not.toHaveTextContent("Respond to the buyer's offer");
+    expect(screen.queryByLabelText("Your price per kg (Rs)")).not.toBeInTheDocument();
+  });
+
+  it("marks a completed order with a done icon, not the waiting hourglass", () => {
+    const { container } = show(makeOrderDetail({ status: "completed", action_by: "none", status_deadline: null }), "buyer");
+    expect(screen.getByText("Where it ended")).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading.querySelector(".lucide-hourglass")).toBeNull();
+    expect(heading.querySelector(".lucide-circle-check-big, .lucide-check-circle-2, .lucide-circle-check")).not.toBeNull();
+    expect(container).toBeTruthy();
+  });
+
+  it("shows the price behind the current total before a price is agreed, never Rs. 0", () => {
+    show(makeOrderDetail({ status: "negotiating", action_by: "seller", agreed_unit_price: 0 as unknown as null, total_price: 13_000, offers: [makeOffer({ unit_price: 130 })] }), "seller");
+    expect(screen.queryByText(/Rs\. 0\/kg/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Agreed price")).not.toBeInTheDocument();
+  });
+
   it("stops refreshing once the order is finished", async () => {
     show(makeOrderDetail({ status: "completed", action_by: "none", status_deadline: null }), "buyer");
     await act(async () => vi.advanceTimersByTime(ORDER_REFRESH_MS * 2));

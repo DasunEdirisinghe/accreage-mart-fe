@@ -59,7 +59,7 @@ export function OrderRow({
         {!compact && (
           <span className="text-muted-foreground">
             {orderQuantity(order.quantity, order.unit)} × {formatLKR(orderUnitPrice(order))}
-            {order.status === "negotiating" && " (listed)"}
+            {order.status === "negotiating" && " (latest offer)"}
           </span>
         )}
         <span className="font-semibold">{formatLKR(order.total_price)}</span>

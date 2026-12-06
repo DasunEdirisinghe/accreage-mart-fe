@@ -166,9 +166,15 @@ export function counterpartyName(order: OrderSummary, perspective: OrderPerspect
   return order.buyer.business_name || order.buyer.full_name || "Buyer";
 }
 
-/** The unit price that applies now: the agreed one once locked, else the listed one. */
+/**
+ * The unit price that applies now: the agreed one once locked. Before that, the price behind the
+ * current total (the latest offer while negotiating, else the listed price). A 0 agreed price is
+ * treated as "not agreed yet".
+ */
 export function orderUnitPrice(order: OrderSummary): number {
-  return order.agreed_unit_price ?? order.listed_unit_price;
+  if (order.agreed_unit_price) return order.agreed_unit_price;
+  if (order.quantity > 0 && order.total_price > 0) return order.total_price / order.quantity;
+  return order.listed_unit_price;
 }
 
 /** Stable key for an order's current deadline — changes whenever the status/deadline does. */

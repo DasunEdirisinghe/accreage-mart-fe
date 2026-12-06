@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Download, Hourglass, Loader2, Truck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, Hourglass, Loader2, Truck, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -306,6 +306,7 @@ export function NextStepBox({
     if (has("cancel")) secondary.push({ key: "cancel", label: "Cancel order" });
   }
 
+  const finished = order.status === "completed" || order.status === "cancelled";
   const showStock =
     perspective === "seller" && stockImpact && !timesUp && (has("confirm") || has("respond_offer"));
 
@@ -314,10 +315,16 @@ export function NextStepBox({
       <CardContent className="space-y-4 p-4 sm:p-6">
         <div className="space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {step.yourTurn ? "Your next step" : "What happens next"}
+            {step.yourTurn ? "Your next step" : finished ? "Where it ended" : "What happens next"}
           </p>
           <h2 className="flex items-start gap-2 text-lg font-semibold">
-            {!step.yourTurn && <Hourglass className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
+            {order.status === "completed" ? (
+              <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            ) : order.status === "cancelled" ? (
+              <XCircle className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            ) : (
+              !step.yourTurn && <Hourglass className="mt-1 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            )}
             {step.headline}
           </h2>
           {step.detail ? <p className="break-words text-sm text-muted-foreground">{step.detail}</p> : null}

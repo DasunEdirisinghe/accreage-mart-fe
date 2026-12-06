@@ -76,10 +76,17 @@ export function OrderDetailView({
     if (wantsStock) loadStock();
   }, [wantsStock, statusKey, loadStock]);
 
+  // Bumped whenever a write starts, so a background fetch that began before (or during) a write
+  // can't land afterwards and put the old order back on screen.
+  const writeSeq = React.useRef(0);
+  const writing = React.useRef(false);
+
   // Silent: keeps the current order on a failed fetch, never flips a loading flag.
   const refresh = React.useCallback(() => {
+    if (writing.current) return;
+    const seq = writeSeq.current;
     getOrder(orderName).then((fresh) => {
-      if (fresh) setOrder(fresh);
+      if (fresh && seq === writeSeq.current && !writing.current) setOrder(fresh);
     });
   }, [orderName]);
 
@@ -94,8 +101,12 @@ export function OrderDetailView({
 
   const run: RunOrderAction = React.useCallback(
     async (action, success) => {
+      writeSeq.current += 1;
+      writing.current = true;
       setBusy(true);
-      const result = await action();
+      const result = await action().finally(() => {
+        writing.current = false;
+      });
       setBusy(false);
       if (!result.ok) return result.error;
       setOrder(result.order);
@@ -177,6 +188,7 @@ export function OrderDetailView({
         stockImpact={stockImpact}
         run={run}
         onUploaded={(updated) => {
+          writeSeq.current += 1; // drop any background fetch that started before the upload landed
           setOrder(updated);
           toast.success("Payment slip sent — the seller will check it.");
         }}
@@ -257,7 +269,7 @@ function OrderSummaryCard({ order }: { order: OrderDetail }) {
             )}
             <p className="text-muted-foreground">
               {orderQuantity(order.quantity, order.unit)} × {formatLKR(unitPrice)}/{order.unit}
-              {negotiating ? " (listed)" : ""}
+              {negotiating ? " (latest offer)" : ""}
             </p>
             {order.source === "Auction" && (
               <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -272,7 +284,7 @@ function OrderSummaryCard({ order }: { order: OrderDetail }) {
             <dt className="text-muted-foreground">Listed price</dt>
             <dd>{formatLKR(order.listed_unit_price)}/{order.unit}</dd>
           </div>
-          {order.agreed_unit_price !== null && (
+          {!!order.agreed_unit_price && (
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Agreed price</dt>
               <dd className="font-medium">{formatLKR(order.agreed_unit_price)}/{order.unit}</dd>

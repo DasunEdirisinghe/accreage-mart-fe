@@ -44,7 +44,8 @@ describe("OfferResponse", () => {
 
   it("shows the offer on the table with its total and accepts it", async () => {
     const { onAccept } = setup();
-    expect(screen.getByText(/Offer on the table/)).toHaveTextContent("Rs. 140/kg — Rs. 14,000 for 100 kg");
+    expect(screen.getByText(/Offer on the table/)).toHaveTextContent("Offer on the table: Rs. 140/kg");
+    expect(screen.getByText("Rs. 14,000 in total for 100 kg")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Accept Rs. 140\/kg/ }));
     expect(onAccept).toHaveBeenCalled();
   });
@@ -55,9 +56,12 @@ describe("OfferResponse", () => {
     const input = screen.getByLabelText("Your price per kg (Rs)");
     expect(input).toHaveFocus();
 
+    // Nothing typed yet: no error until the field is left or submitted.
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await userEvent.type(input, "140");
-    await userEvent.click(screen.getByRole("button", { name: "Send counter offer" }));
+    // The same price is flagged while typing, before any submit.
     expect(screen.getByRole("alert")).toHaveTextContent("Your counter must differ from the last offer (Rs. 140).");
+    await userEvent.click(screen.getByRole("button", { name: "Send counter offer" }));
     expect(onCounter).not.toHaveBeenCalled();
 
     await userEvent.clear(input);

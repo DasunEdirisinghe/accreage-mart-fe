@@ -112,6 +112,8 @@ export function OfferResponse({
           ? `Your counter must differ from the last offer (${formatLKR(offer.unit_price)}).`
           : null;
   const locked = disabled || Boolean(blockedReason) || busy !== null;
+  // A typed price is checked as you type; the empty-field message waits until you leave or submit.
+  const showError = Boolean(priceError) && (touched || value !== null);
 
   const accept = async () => {
     setBusy("accept");
@@ -138,11 +140,14 @@ export function OfferResponse({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm">
-        Offer on the table: <span className="font-semibold">{formatLKR(offer.unit_price)}/{order.unit}</span>
-        {" — "}
-        {formatLKR(offer.unit_price * order.quantity)} for {orderQuantity(order.quantity, order.unit)}
-      </p>
+      <div className="text-sm">
+        <p>
+          Offer on the table: <span className="font-semibold">{formatLKR(offer.unit_price)}/{order.unit}</span>
+        </p>
+        <p className="text-muted-foreground">
+          {formatLKR(offer.unit_price * order.quantity)} in total for {orderQuantity(order.quantity, order.unit)}
+        </p>
+      </div>
       {blockedReason ? <div className="text-sm">{blockedReason}</div> : null}
 
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -192,12 +197,12 @@ export function OfferResponse({
             value={price}
             onChange={(event) => setPrice(event.target.value)}
             onBlur={() => setTouched(true)}
-            aria-invalid={touched && Boolean(priceError)}
+            aria-invalid={showError}
             aria-describedby={`${id}-price-help`}
             className="h-11 sm:h-9"
           />
-          <p id={`${id}-price-help`} className={touched && priceError ? "text-sm text-destructive" : "text-sm text-muted-foreground"} role={touched && priceError ? "alert" : undefined}>
-            {touched && priceError
+          <p id={`${id}-price-help`} className={showError ? "text-sm text-destructive" : "text-sm text-muted-foreground"} role={showError ? "alert" : undefined}>
+            {showError
               ? priceError
               : value && value > 0
                 ? `New total: ${formatLKR(value * order.quantity)}`

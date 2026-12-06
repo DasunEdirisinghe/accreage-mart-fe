@@ -7,6 +7,7 @@ import {
   needsAction,
   orderDate,
   orderStatusLabel,
+  orderUnitPrice,
   parseOrderFilter,
   statusesForFilter,
 } from "@/lib/order-status";
@@ -139,5 +140,20 @@ describe("helpers", () => {
     const order = makeOrder();
     expect(deadlineKey(order)).not.toBe(deadlineKey({ ...order, status: "confirmed" }));
     expect(deadlineKey(order)).not.toBe(deadlineKey({ ...order, status_deadline: "2026-12-01 10:00:00" }));
+  });
+});
+
+describe("orderUnitPrice", () => {
+  it("is the agreed price once locked", () => {
+    expect(orderUnitPrice(makeOrder({ agreed_unit_price: 140, total_price: 14_000 }))).toBe(140);
+  });
+
+  it("before agreement, is the price behind the current total (latest offer) — never 0", () => {
+    expect(orderUnitPrice(makeOrder({ agreed_unit_price: null, quantity: 50, total_price: 6_500 }))).toBe(130);
+    expect(orderUnitPrice(makeOrder({ agreed_unit_price: 0 as unknown as null, quantity: 100, total_price: 15_000 }))).toBe(150);
+  });
+
+  it("falls back to the listed price when there is no total", () => {
+    expect(orderUnitPrice(makeOrder({ agreed_unit_price: null, quantity: 100, total_price: 0, listed_unit_price: 150 }))).toBe(150);
   });
 });
