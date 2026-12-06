@@ -15,8 +15,6 @@ import {
   seedBuyerProfiles,
   seedCategories,
   seedListings,
-  seedOrders,
-  seedPaymentProofs,
   seedReviews,
   seedInquiries,
   seedChats,
@@ -31,8 +29,6 @@ import type {
   BuyerProfile,
   Category,
   MockListing,
-  Order,
-  PaymentProof,
   Review,
   Inquiry,
   ChatThread,
@@ -48,8 +44,6 @@ export interface DB {
   buyerProfiles: BuyerProfile[];
   categories: Category[];
   listings: MockListing[];
-  orders: Order[];
-  paymentProofs: PaymentProof[];
   reviews: Review[];
   inquiries: Inquiry[];
   chats: ChatThread[];
@@ -66,8 +60,6 @@ function seed(): DB {
     buyerProfiles: [...seedBuyerProfiles],
     categories: [...seedCategories],
     listings: [...seedListings],
-    orders: [...seedOrders],
-    paymentProofs: [...seedPaymentProofs],
     reviews: [...seedReviews],
     inquiries: [...seedInquiries],
     chats: seedChats.map((c) => ({ ...c, messages: [...c.messages] })),

@@ -87,12 +87,13 @@ import BuyerBidsPage from "@/app/buyer/bids/page";
 import BuyerDashboard from "@/app/buyer/page";
 import SellerAuctionsPage from "@/app/seller/auctions/page";
 import SellerDashboard from "@/app/seller/page";
-import SellerReportsPage from "@/app/seller/reports/page";
 import { CurrentUserProvider } from "@/components/providers/current-user-provider";
 import { AdminOverview } from "@/components/shared/admin-overview";
 import { AdminReportsView } from "@/components/shared/admin-reports-view";
 import { ChatView } from "@/components/shared/chat-view";
+import { SellerReportsView } from "@/components/shared/seller-reports-view";
 import type { CurrentUserInfo } from "@/lib/current-user-info";
+import { makeOrder, makeStats } from "../helpers/orders";
 
 /**
  * The demo (mock-store) pages. Their epics are not built yet, so they keep running on mock
@@ -144,10 +145,23 @@ describe("demo seller pages", () => {
     expect(marketplaceLinks(container)).toEqual([]);
   });
 
-  it("reports", () => {
-    const { container } = renderAs("seller", <SellerReportsPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+  it("reports: real sales figures and latest orders beside the demo forecast", () => {
+    const { container } = renderAs(
+      "seller",
+      <SellerReportsView
+        stats={makeStats({ scope: "seller", paid_orders: 2, paid_value: 30000, completed_orders: 1, active_orders: 3 })}
+        recentOrders={[makeOrder({ name: "ORD-00031", viewer_role: "seller" })]}
+      />,
+    );
+    expect(screen.getByText("Revenue").parentElement).toHaveTextContent("Rs. 30,000");
+    expect(screen.getByText("Avg. order value").parentElement).toHaveTextContent("Rs. 15,000");
+    expect(screen.getByRole("link", { name: "ORD-00031" })).toHaveAttribute("href", "/seller/orders/ORD-00031");
     expect(marketplaceLinks(container)).toEqual([]);
+  });
+
+  it("reports: says so when the order figures can't load", () => {
+    renderAs("seller", <SellerReportsView stats={null} recentOrders={null} />);
+    expect(screen.getByText("Couldn't load your order figures")).toBeInTheDocument();
   });
 
   it("chat", () => {
@@ -193,7 +207,10 @@ describe("demo auction detail page", () => {
 
 describe("demo admin pages", () => {
   it("overview: real listing queue numbers beside demo stats", async () => {
-    renderAs("admin", <AdminOverview registeredUsers={12} sellerCount={5} buyerCount={6} />);
+    renderAs(
+      "admin",
+      <AdminOverview registeredUsers={12} sellerCount={5} buyerCount={6} orderStats={makeStats()} paymentCounts={null} />,
+    );
     await waitFor(() => expect(screen.getByText("Active listings").parentElement).toHaveTextContent("7"));
     expect(screen.getByText("Active listings").parentElement).toHaveTextContent("3 pending review");
     expect(screen.getByText(/Listings awaiting approval/)).toBeInTheDocument();
@@ -202,8 +219,14 @@ describe("demo admin pages", () => {
   });
 
   it("reports", () => {
-    const { container } = renderAs("admin", <AdminReportsView totalUsers={12} activeUsers={9} />);
+    const { container } = renderAs(
+      "admin",
+      <AdminReportsView totalUsers={12} activeUsers={9} orderStats={makeStats({ total_orders: 8, completed_orders: 3, paid_value: 45000 })} />,
+    );
     expect(container.textContent).toContain("12");
+    expect(screen.getByText("Orders").parentElement).toHaveTextContent("8");
+    expect(screen.getByText("GMV").parentElement).toHaveTextContent("Rs. 45,000");
+    expect(screen.getByText("Orders by status")).toBeInTheDocument();
     expect(marketplaceLinks(container)).toEqual([]);
   });
 

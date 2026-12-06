@@ -107,39 +107,6 @@ export interface Bid {
   bid_time: string;
 }
 
-export type OrderStatus =
-  | "pending_confirmation"
-  | "confirmed"
-  | "payment_review"
-  | "paid"
-  | "completed"
-  | "cancelled";
-
-export interface Order {
-  id: string;
-  listingId: string;
-  buyerId: string;
-  sellerId: string;
-  quantity: number;
-  unitPrice: number;
-  totalPrice: number;
-  status: OrderStatus;
-  createdAt: string;
-  invoiceNo?: string;
-}
-
-export type PaymentProofStatus = "submitted" | "approved" | "rejected";
-
-export interface PaymentProof {
-  id: string;
-  orderId: string;
-  fileName: string;
-  note?: string;
-  status: PaymentProofStatus;
-  submittedAt: string;
-  reviewedAt?: string;
-}
-
 export type Sentiment = "positive" | "neutral" | "negative";
 
 export interface Review {

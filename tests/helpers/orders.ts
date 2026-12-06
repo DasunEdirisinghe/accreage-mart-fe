@@ -1,4 +1,4 @@
-import type { OrderDetail, OrderListResponse, OrderOffer, OrderSummary, PaymentProof } from "@/types/orders.type";
+import type { OrderDetail, OrderListResponse, OrderOffer, OrderStats, OrderSummary, PaymentProof, PaymentQueue } from "@/types/orders.type";
 
 /** A backend datetime (site wall-clock, Asia/Colombo) `ms` from now. */
 export function siteDateTimeIn(ms: number, now = Date.now()): string {
@@ -89,3 +89,46 @@ export function makeOffer(overrides: Partial<OrderOffer> = {}): OrderOffer {
 
 /** A confirmed order the buyer must pay, with the seller's bank details. */
 export const BANK = { bank_name: "Bank of Ceylon", bank_branch: "Kandy", account_name: "Test Farms", account_number: "1234567890" };
+
+/** list_pending_proofs with the given rows; counts default to the row counts. */
+export function makeQueue({
+  slips = [],
+  flagged = [],
+  requests = [],
+}: {
+  slips?: { proof: PaymentProof; order: OrderSummary }[];
+  flagged?: OrderSummary[];
+  requests?: OrderSummary[];
+} = {}): PaymentQueue {
+  return {
+    awaiting_review: { items: slips, total: slips.length },
+    needs_staff_review: { items: flagged.map((order) => ({ order, latest_proof: null })), total: flagged.length },
+    staff_cancel_requests: { items: requests.map((order) => ({ order, latest_proof: null })), total: requests.length },
+    counts: { awaiting_review: slips.length, needs_staff_review: flagged.length, staff_cancel_requests: requests.length },
+  };
+}
+
+/** get_order_stats with every count zero unless given. */
+export function makeStats(overrides: Partial<OrderStats> = {}): OrderStats {
+  return {
+    scope: "platform",
+    counts: {
+      pending_confirmation: 0,
+      negotiating: 0,
+      confirmed: 0,
+      payment_review: 0,
+      paid: 0,
+      delivered: 0,
+      completed: 0,
+      cancelled: 0,
+    },
+    total_orders: 0,
+    active_orders: 0,
+    awaiting_payment_review: 0,
+    completed_orders: 0,
+    completed_sales: 0,
+    paid_orders: 0,
+    paid_value: 0,
+    ...overrides,
+  };
+}

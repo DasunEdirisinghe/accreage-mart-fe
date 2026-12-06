@@ -150,8 +150,16 @@ export enum ORDER_METHODS {
   LIST_BUYER = "accreage_mart.api.orders.list_buyer_orders",
   /** Orders on the caller's listings, newest first, optional status filter. Verified seller. */
   LIST_SELLER = "accreage_mart.api.orders.list_seller_orders",
+  /** Every order on the platform, newest first, optional status filter, read-only. Staff. */
+  LIST_ALL = "accreage_mart.api.orders.list_all_orders",
   /** Order counts by status and sales figures (seller scope or platform). Seller / Staff. */
   STATS = "accreage_mart.api.orders.get_order_stats",
+  /** The staff payments queue, oldest first: slips to review, flagged orders, seller cancel requests. Staff. */
+  LIST_PENDING_PROOFS = "accreage_mart.api.orders.list_pending_proofs",
+  /** Approve the payment on an order flagged for staff review (reason required, D13). Staff. */
+  APPROVE_FLAGGED_PAYMENT = "accreage_mart.api.orders.approve_flagged_payment",
+  /** Cancel the order or refuse a seller's request to cancel it (reason required, D13). Staff. */
+  RESOLVE_STAFF_CANCELLATION_REQUEST = "accreage_mart.api.orders.resolve_staff_cancellation_request",
   /** The caller's own bank details (where buyers pay). Verified seller. */
   GET_MY_BANK_DETAILS = "accreage_mart.api.orders.get_my_bank_details",
   /** Save the caller's bank details; all four fields required. Starts any pending payment clocks. Verified seller. */

@@ -17,6 +17,7 @@ import {
   type CancellationDecision,
   type MyBankDetails,
   type OfferResponse,
+  type AllOrdersResult,
   type OrderActionResult,
   type OrderDashboard,
   type OrderDetail,
@@ -26,10 +27,12 @@ import {
   type OrderStats,
   type OrderStatus,
   type OrderSummary,
+  type PaymentQueue,
   type PaymentSlipFormState,
   type PlaceOrderFormState,
   type ProofDecision,
   type RejectCategory,
+  type StaffCancellationDecision,
   type StockImpact,
 } from "@/types/orders.type";
 
@@ -488,4 +491,69 @@ export async function uploadPaymentProof(
   } catch (error) {
     return { ok: false, message: errorMessage(error) };
   }
+}
+
+// -- staff payments queue and all orders (Story 8.8) ------------------------------------------------
+
+/** The staff payments queue (three lists, oldest first, live counts). Null on failure. */
+export async function getPaymentQueue(limit?: number): Promise<PaymentQueue | null> {
+  try {
+    const res = await frappeFetch(ORDER_METHODS.LIST_PENDING_PROOFS, {
+      method: "POST",
+      body: { limit },
+      cache: "no-store",
+    });
+    return ((await res.json()) as { message: PaymentQueue }).message ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** How many rows the staff all-orders list loads at most (the backend pages at 48). */
+const ALL_ORDERS_MAX_PAGES = 5;
+
+/**
+ * Every order on the platform for staff, newest first, optionally one status. Loads up to
+ * ALL_ORDERS_MAX_PAGES full pages so the list can be searched as you type; `complete` is false
+ * when there were more. Null on failure.
+ */
+export async function getAllOrders(status: OrderStatus | "all" = "all"): Promise<AllOrdersResult | null> {
+  try {
+    const items: OrderSummary[] = [];
+    let total = 0;
+    for (let page = 1; page <= ALL_ORDERS_MAX_PAGES; page++) {
+      const res = await frappeFetch(ORDER_METHODS.LIST_ALL, {
+        method: "POST",
+        body: { status: status === "all" ? undefined : status, page, page_size: MAX_PAGE_SIZE },
+        cache: "no-store",
+      });
+      const data = ((await res.json()) as { message: OrderListResponse }).message ?? EMPTY_LIST;
+      items.push(...data.items);
+      total = data.total;
+      if (!data.has_more) return { items, total, complete: true };
+    }
+    return { items, total, complete: false };
+  } catch {
+    return null;
+  }
+}
+
+/** Staff approve the payment on an order flagged after a rejected slip (D13). Reason required. */
+export async function approveFlaggedPayment(order: string, reason: string): Promise<OrderActionResult> {
+  const why = trimmed(reason);
+  const error = reasonError(why, true, "a reason for approving the payment");
+  if (error) return { ok: false, error };
+  return orderWrite(ORDER_METHODS.APPROVE_FLAGGED_PAYMENT, { order, reason: why }, { stockChanged: true });
+}
+
+/** Staff cancel the order, or refuse the seller's request to cancel it (D13). Reason required either way. */
+export async function resolveStaffCancellationRequest(
+  order: string,
+  decision: StaffCancellationDecision,
+  reason: string,
+): Promise<OrderActionResult> {
+  const why = trimmed(reason);
+  const error = reasonError(why, true);
+  if (error) return { ok: false, error };
+  return orderWrite(ORDER_METHODS.RESOLVE_STAFF_CANCELLATION_REQUEST, { order, decision, reason: why });
 }

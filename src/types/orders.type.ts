@@ -273,3 +273,36 @@ export interface PaymentSlipFormState {
   order?: OrderDetail;
   errors?: Partial<Record<PaymentSlipField, string[]>>;
 }
+
+// -- staff payments queue (Story 8.8) ---------------------------------------------------------------
+
+/** A slip waiting for a decision, with its order. */
+export interface QueueProofItem {
+  proof: PaymentProof;
+  order: OrderSummary;
+}
+
+/** A flagged order or a seller's cancel request, with its newest slip. */
+export interface QueueOrderItem {
+  order: OrderSummary;
+  latest_proof: PaymentProof | null;
+}
+
+/** list_pending_proofs: three queues, oldest first, with full counts (items are capped). */
+export interface PaymentQueue {
+  awaiting_review: { items: QueueProofItem[]; total: number };
+  needs_staff_review: { items: QueueOrderItem[]; total: number };
+  staff_cancel_requests: { items: QueueOrderItem[]; total: number };
+  counts: { awaiting_review: number; needs_staff_review: number; staff_cancel_requests: number };
+}
+
+export type PaymentQueueTab = "slips" | "flagged" | "cancel_requests";
+
+export type StaffCancellationDecision = "cancel" | "refuse";
+
+/** The read-only all-orders list: every loaded row, and whether the cap cut it short. */
+export interface AllOrdersResult {
+  items: OrderSummary[];
+  total: number;
+  complete: boolean;
+}

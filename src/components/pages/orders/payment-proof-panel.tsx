@@ -415,7 +415,10 @@ export function PaidVsExpected({ proof }: { proof: PaymentProof }) {
   );
 }
 
-function SlipEntry({ proof, perspective }: { proof: PaymentProof; perspective: OrderPerspective }) {
+/** Who reads the slip: a party, or staff (who see "the seller" / "staff", never "you"). */
+type SlipViewer = OrderPerspective | "staff";
+
+function SlipEntry({ proof, perspective }: { proof: PaymentProof; perspective: SlipViewer }) {
   const reviewer = proof.reviewer_role === "staff" ? "staff" : perspective === "seller" ? "you" : "the seller";
   return (
     <li className="space-y-2 rounded-md border p-3">
@@ -469,7 +472,7 @@ export function PaymentProofPanel({
   perspective,
 }: {
   proofs: PaymentProof[];
-  perspective: OrderPerspective;
+  perspective: SlipViewer;
 }) {
   if (proofs.length === 0) return <p className="text-sm text-muted-foreground">No payment slip sent yet.</p>;
   return (
@@ -493,6 +496,7 @@ export function ProofReview({
   buyerName,
   stockImpact,
   disabled = false,
+  reviewer = "seller",
   onApprove,
   onReject,
 }: {
@@ -501,6 +505,8 @@ export function ProofReview({
   buyerName: string;
   stockImpact: StockImpact | null;
   disabled?: boolean;
+  /** Staff review as a fallback (D6): the copy speaks of the seller's stock, not "your". */
+  reviewer?: "seller" | "staff";
   onApprove: () => Promise<string | null>;
   onReject: (category: RejectCategory, reason: string) => Promise<string | null>;
 }) {
@@ -519,10 +525,12 @@ export function ProofReview({
   return (
     <div className="space-y-3">
       <ul>
-        <SlipEntry proof={proof} perspective="seller" />
+        <SlipEntry proof={proof} perspective={reviewer} />
       </ul>
       <p className="text-sm text-muted-foreground">
-        Check your bank account for this transfer before you approve.
+        {reviewer === "staff"
+          ? "Only the seller can see their bank account. Approve only when you're sure the money arrived."
+          : "Check your bank account for this transfer before you approve."}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button className="h-11 w-full sm:h-9 sm:w-auto" onClick={() => setDialog("approve")} disabled={disabled}>
@@ -537,7 +545,11 @@ export function ProofReview({
         open={dialog === "approve"}
         onOpenChange={(open) => setDialog(open ? "approve" : null)}
         title="Approve this payment?"
-        description={`This marks ${orderName} as paid, takes its quantity off your listing's stock and tells ${buyerName}. It can't be undone.`}
+        description={
+          reviewer === "staff"
+            ? `This marks ${orderName} as paid, takes its quantity off the seller's listing stock and tells ${buyerName} and the seller. It can't be undone.`
+            : `This marks ${orderName} as paid, takes its quantity off your listing's stock and tells ${buyerName}. It can't be undone.`
+        }
         confirmLabel="Approve payment"
         onConfirm={() => onApprove()}
       >

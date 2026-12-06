@@ -10,11 +10,13 @@ import {
   ClipboardCheck,
   Wallet,
   TriangleAlert,
+  Package,
 } from "lucide-react";
 
 import { getReviewQueue } from "@/app/actions/listing-review";
 import { useDB } from "@/hooks/use-db";
 import { formatLKR } from "@/lib/utils";
+import type { OrderStats, PaymentQueue } from "@/types/orders.type";
 import { StatCard } from "@/components/shared/stat-card";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -23,14 +25,20 @@ export function AdminOverview({
   registeredUsers,
   sellerCount,
   buyerCount,
+  orderStats,
+  paymentCounts,
 }: {
   registeredUsers: number;
   sellerCount: number;
   buyerCount: number;
+  /** Platform order figures (get_order_stats); null when they couldn't be loaded. */
+  orderStats: OrderStats | null;
+  /** The staff payments queue counts (list_pending_proofs); null when unknown. */
+  paymentCounts: PaymentQueue["counts"] | null;
 }) {
   const db = useDB();
 
-  // Listings (Direct and Auction, one shared queue) are real; the rest of this page is demo data.
+  // Listings, orders and the payments queue are real; inquiries and reviews are still demo data.
   const [listingCounts, setListingCounts] = React.useState<{ pending: number; published: number } | null>(null);
   React.useEffect(() => {
     let cancelled = false;
@@ -45,16 +53,15 @@ export function AdminOverview({
   }, []);
   const pendingListings = listingCounts?.pending ?? 0;
 
-  const pendingProofs = db.paymentProofs.filter((p) => p.status === "submitted");
+  const paymentsWaiting = paymentCounts
+    ? paymentCounts.awaiting_review + paymentCounts.needs_staff_review + paymentCounts.staff_cancel_requests
+    : null;
   const openInquiries = db.inquiries.filter((i) => i.status !== "resolved");
   const flaggedReviews = db.reviews.filter((r) => r.flagged);
-  const gmv = db.orders
-    .filter((o) => ["paid", "completed"].includes(o.status))
-    .reduce((s, o) => s + o.totalPrice, 0);
 
   const queues = [
     { href: "/admin/approvals", icon: ClipboardCheck, label: "Listings awaiting approval (direct and auction)", count: pendingListings, variant: "warning" as const },
-    { href: "/admin/payments", icon: Receipt, label: "Payment proofs to review", count: pendingProofs.length, variant: "info" as const },
+    { href: "/admin/payments", icon: Receipt, label: "Payments waiting on staff (slips, flagged orders, cancel requests)", count: paymentsWaiting, variant: "warning" as const },
     { href: "/admin/inquiries", icon: TriangleAlert, label: "Open inquiries", count: openInquiries.length, variant: "info" as const },
     { href: "/admin/reviews", icon: TriangleAlert, label: "Flagged reviews", count: flaggedReviews.length, variant: "destructive" as const },
   ];
@@ -69,7 +76,18 @@ export function AdminOverview({
           sub={`${sellerCount} sellers · ${buyerCount} buyers`}
         />
         <StatCard label="Active listings" value={listingCounts ? String(listingCounts.published) : "–"} icon={Tags} sub={listingCounts ? `${listingCounts.pending} pending review` : "Loading…"} />
-        <StatCard label="Platform GMV" value={formatLKR(gmv)} icon={Wallet} sub="Paid & completed orders" />
+        <StatCard
+          label="Orders"
+          value={orderStats ? String(orderStats.total_orders) : "–"}
+          icon={Package}
+          sub={orderStats ? `${orderStats.active_orders} in progress · ${orderStats.completed_orders} completed` : "Couldn't load order figures"}
+        />
+        <StatCard
+          label="Platform GMV"
+          value={orderStats ? formatLKR(orderStats.paid_value) : "–"}
+          icon={Wallet}
+          sub={orderStats ? `${orderStats.paid_orders} orders with payment approved` : "Couldn't load order figures"}
+        />
       </div>
 
       <Card className="mt-6">
@@ -88,7 +106,7 @@ export function AdminOverview({
                 <q.icon className="h-4 w-4 text-primary" /> {q.label}
               </span>
               <span className="flex items-center gap-2">
-                <Badge variant={q.count > 0 ? q.variant : "muted"}>{q.count}</Badge>
+                <Badge variant={q.count === null || q.count === 0 ? "muted" : q.variant}>{q.count ?? "–"}</Badge>
                 <ArrowRight className="h-4 w-4 text-muted-foreground" />
               </span>
             </Link>

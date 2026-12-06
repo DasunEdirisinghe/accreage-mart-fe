@@ -23,7 +23,7 @@ const NAV = [
   { href: "/admin/accounts", label: "Account approvals", icon: UserCheck },
   { href: "/admin/approvals", label: "Listing approvals", icon: ClipboardCheck },
   { href: "/admin/auctions", label: "Auction approvals", icon: Gavel },
-  { href: "/admin/payments", label: "Payment review", icon: Receipt },
+  { href: "/admin/payments", label: "Payments & orders", icon: Receipt },
   { href: "/admin/users", label: "User management", icon: Users },
   { href: "/admin/inquiries", label: "Inquiries", icon: HelpCircle },
   { href: "/admin/reviews", label: "Feedback moderation", icon: Star },

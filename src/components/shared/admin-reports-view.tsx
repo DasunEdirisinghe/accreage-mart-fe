@@ -7,7 +7,9 @@ import {
 } from "recharts";
 
 import { useDB } from "@/hooks/use-db";
+import { orderStatusLabel } from "@/lib/order-status";
 import { formatLKR } from "@/lib/utils";
+import { ORDER_STATUSES, type OrderStats } from "@/types/orders.type";
 import { StatCard } from "@/components/shared/stat-card";
 import { ForecastChart } from "@/components/shared/forecast-chart";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,55 +20,60 @@ import {
 export function AdminReportsView({
   totalUsers,
   activeUsers,
+  orderStats,
 }: {
   totalUsers: number;
   activeUsers: number;
+  /** Platform order figures (get_order_stats); null when they couldn't be loaded. */
+  orderStats: OrderStats | null;
 }) {
   const db = useDB();
   const [commodity, setCommodity] = React.useState(db.forecasts[0].categoryId);
   const forecast = db.forecasts.find((f) => f.categoryId === commodity) ?? db.forecasts[0];
 
-  const gmv = db.orders
-    .filter((o) => ["paid", "completed"].includes(o.status))
-    .reduce((s, o) => s + o.totalPrice, 0);
-
-  const salesByCategory = db.categories
-    .map((c) => {
-      const total = db.orders
-        .filter((o) => ["paid", "completed"].includes(o.status))
-        .filter((o) => db.listings.find((l) => l.id === o.listingId)?.categoryId === c.id)
-        .reduce((s, o) => s + o.totalPrice, 0);
-      return { name: c.name.split(" ")[0], total: total / 1000 };
-    })
-    .filter((d) => d.total > 0);
+  // Orders by status, from the real order figures (the forecast below is still demo data).
+  const ordersByStatus = orderStats
+    ? ORDER_STATUSES.map((status) => ({ name: orderStatusLabel(status), orders: orderStats.counts[status] ?? 0 }))
+    : [];
 
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="GMV" value={formatLKR(gmv)} icon={Wallet} sub="Paid & completed" />
-        <StatCard label="Orders" value={String(db.orders.length)} icon={Package} sub={`${db.orders.filter((o) => o.status === "completed").length} completed`} />
+        <StatCard
+          label="GMV"
+          value={orderStats ? formatLKR(orderStats.paid_value) : "–"}
+          icon={Wallet}
+          sub={orderStats ? `Payment approved · ${formatLKR(orderStats.completed_sales)} completed` : "Couldn't load order figures"}
+        />
+        <StatCard
+          label="Orders"
+          value={orderStats ? String(orderStats.total_orders) : "–"}
+          icon={Package}
+          sub={orderStats ? `${orderStats.completed_orders} completed · ${orderStats.active_orders} in progress` : "Couldn't load order figures"}
+        />
         <StatCard label="Users" value={String(totalUsers)} icon={Users} sub={`${activeUsers} active`} />
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Sales by category</CardTitle>
-            <CardDescription>Paid & completed order value ('000 LKR)</CardDescription>
+            <CardTitle className="text-base">Orders by status</CardTitle>
+            <CardDescription>Every order on the platform, as it stands now</CardDescription>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={280}>
-              <BarChart data={salesByCategory} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(140 12% 90%)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip
-                  formatter={(v: number) => [`Rs. ${(v * 1000).toLocaleString()}`, "Sales"]}
-                  contentStyle={{ fontSize: 12, borderRadius: 8 }}
-                />
-                <Bar dataKey="total" fill="hsl(146 55% 30%)" radius={[6, 6, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {orderStats ? (
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={ordersByStatus} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(140 12% 90%)" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-25} textAnchor="end" height={60} />
+                  <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+                  <Tooltip formatter={(v: number) => [v, "Orders"]} contentStyle={{ fontSize: 12, borderRadius: 8 }} />
+                  <Bar dataKey="orders" fill="hsl(146 55% 30%)" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <p className="py-12 text-center text-sm text-muted-foreground">Couldn&apos;t load the order figures.</p>
+            )}
           </CardContent>
         </Card>
 

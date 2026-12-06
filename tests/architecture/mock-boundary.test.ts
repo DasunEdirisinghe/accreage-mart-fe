@@ -62,6 +62,9 @@ const REAL_PATHS = [
   "lib/order-status.ts",
   "hooks/use-deadline-refresh.ts",
   "hooks/use-order-dashboard.ts",
+  "app/admin/payments",
+  "app/seller/reports/page.tsx",
+  "lib/payment-queue.ts",
 ];
 
 /** Real pages that still show one demo thing alongside real data. Each is listed with why. */
@@ -133,12 +136,24 @@ describe("the retired mock listing code is gone", () => {
   });
 });
 
-describe("the retired mock order detail code is gone (Story 8.7)", () => {
-  it("leaves only what /admin/payments still needs until Story 8.8", () => {
-    const orders = readFileSync(join(ROOT, "lib/services/orders.ts"), "utf8");
-    for (const gone of ["getOrderDetails", "setOrderStatus", "uploadPaymentProof", "ORDER_STATUS_LABEL", "ORDER_STATUS_VARIANT"]) {
-      expect(orders, `${gone} should be deleted`).not.toMatch(new RegExp(`\\b${gone}\\b`));
-    }
+describe("the retired mock order code is gone (Stories 8.7 and 8.8)", () => {
+  const files = sourceFiles(ROOT).map(rel);
+
+  it("has no mock order service, seed rows, store slices or legacy order types", () => {
+    expect(files).not.toContain("lib/services/orders.ts");
+    const store = readFileSync(join(ROOT, "lib/store.ts"), "utf8");
+    expect(store).not.toMatch(/\b(orders|paymentProofs|seedOrders|seedPaymentProofs)\b/);
+    const seed = readFileSync(join(ROOT, "lib/mock-data.ts"), "utf8");
+    expect(seed).not.toMatch(/\b(seedOrders|seedPaymentProofs)\b/);
+    const types = readFileSync(join(ROOT, "lib/types.ts"), "utf8");
+    expect(types).not.toMatch(/\b(interface Order|interface PaymentProof|type OrderStatus|type PaymentProofStatus)\b/);
+  });
+
+  it("leaves no reference to them anywhere in src", () => {
+    const offenders = sourceFiles(ROOT).filter((file) =>
+      /services\/orders|db\.orders|db\.paymentProofs|seedOrders|seedPaymentProofs/.test(readFileSync(file, "utf8")),
+    );
+    expect(offenders.map(rel)).toEqual([]);
   });
 
   it("has no mock review form on the order page (D12)", () => {
@@ -146,5 +161,10 @@ describe("the retired mock order detail code is gone (Story 8.7)", () => {
     expect(engagement).not.toMatch(/\bsubmitReview\b/);
     const view = readFileSync(join(ROOT, "components/shared/order-detail-view.tsx"), "utf8");
     expect(view).not.toMatch(/services\/engagement|Rate this transaction/);
+  });
+
+  it("keeps the mock review pages (Module 8)", () => {
+    expect(files).toContain("app/admin/reviews/page.tsx");
+    expect(files).toContain("app/buyer/reviews/page.tsx");
   });
 });

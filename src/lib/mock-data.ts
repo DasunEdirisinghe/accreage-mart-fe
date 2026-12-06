@@ -4,8 +4,6 @@ import type {
   BuyerProfile,
   Category,
   MockListing,
-  Order,
-  PaymentProof,
   Review,
   Inquiry,
   ChatThread,
@@ -174,22 +172,6 @@ export const seedListings: MockListing[] = [
     image: "🚜", imageGradient: "from-slate-200 to-gray-100", createdAt: days(-14),
     gallery: ["from-slate-200 to-gray-100", "from-violet-200 to-purple-100", "from-emerald-200 to-teal-100"],
   },
-];
-
-/* -------------------------------- orders -------------------------------- */
-export const seedOrders: Order[] = [
-  { id: "o-1001", listingId: "l-1", buyerId: "bp-1", sellerId: "sp-1", quantity: 400, unitPrice: 285, totalPrice: 114000, status: "completed", createdAt: days(-9), invoiceNo: "INV-2026-0141" },
-  { id: "o-1002", listingId: "l-5", buyerId: "bp-3", sellerId: "sp-3", quantity: 1000, unitPrice: 198, totalPrice: 198000, status: "paid", createdAt: days(-5), invoiceNo: "INV-2026-0142" },
-  { id: "o-1003", listingId: "l-4", buyerId: "bp-1", sellerId: "sp-2", quantity: 50, unitPrice: 540, totalPrice: 27000, status: "payment_review", createdAt: days(-2) },
-  { id: "o-1004", listingId: "l-7", buyerId: "bp-2", sellerId: "sp-1", quantity: 300, unitPrice: 320, totalPrice: 96000, status: "confirmed", createdAt: days(-1) },
-  { id: "o-1005", listingId: "l-11", buyerId: "bp-2", sellerId: "sp-2", quantity: 20, unitPrice: 8200, totalPrice: 164000, status: "pending_confirmation", createdAt: hours(-8) },
-  { id: "o-1006", listingId: "l-2", buyerId: "bp-3", sellerId: "sp-1", quantity: 100, unitPrice: 240, totalPrice: 24000, status: "cancelled", createdAt: days(-6) },
-];
-
-export const seedPaymentProofs: PaymentProof[] = [
-  { id: "pp-1", orderId: "o-1001", fileName: "boc-slip-114000.jpg", status: "approved", submittedAt: days(-8), reviewedAt: days(-8) },
-  { id: "pp-2", orderId: "o-1002", fileName: "combank-transfer-198000.pdf", status: "approved", submittedAt: days(-4), reviewedAt: days(-4) },
-  { id: "pp-3", orderId: "o-1003", fileName: "sampath-slip-27000.jpg", note: "Transferred from company account", status: "submitted", submittedAt: hours(-20) },
 ];
 
 /* -------------------------------- reviews ------------------------------- */

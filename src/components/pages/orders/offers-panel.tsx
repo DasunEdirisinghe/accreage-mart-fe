@@ -22,7 +22,8 @@ const OUTCOME: Record<OfferOutcome, { label: string; tone: "info" | "success" | 
   Expired: { label: "Expired", tone: "muted" },
 };
 
-function who(offer: OrderOffer, perspective: OrderPerspective): string {
+function who(offer: OrderOffer, perspective: OrderPerspective | "staff"): string {
+  if (perspective === "staff") return offer.party;
   const mine = (offer.party === "Buyer") === (perspective === "buyer");
   return mine ? "You" : offer.party === "Buyer" ? "Buyer" : "Seller";
 }
@@ -38,7 +39,8 @@ export function OffersPanel({
   perspective,
 }: {
   order: Pick<OrderDetail, "offers" | "unit" | "listed_unit_price">;
-  perspective: OrderPerspective;
+  /** "staff" names both parties ("Buyer offered…") instead of "You". */
+  perspective: OrderPerspective | "staff";
 }) {
   if (order.offers.length === 0) return null;
   return (
