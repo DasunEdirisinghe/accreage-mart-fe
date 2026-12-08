@@ -212,7 +212,7 @@ export async function getOrderDashboard(perspective: OrderPerspective): Promise<
   }
 }
 
-// -- seller bank details (D10, D16) -----------------------------------------------------------------
+// -- seller bank details ----------------------------------------------------------------------------
 
 /** The signed-in seller's bank details. Null on failure (unknown — callers don't nag). */
 export async function getMyBankDetails(): Promise<MyBankDetails | null> {
@@ -274,7 +274,7 @@ export async function updateMyBankDetails(
   }
 }
 
-// -- one order (Story 8.7) --------------------------------------------------------------------------
+// -- one order --------------------------------------------------------------------------------------
 
 /** One order as the signed-in buyer / seller sees it. Null when it can't be read (missing, not theirs, offline). */
 export async function getOrder(name: string): Promise<OrderDetail | null> {
@@ -291,7 +291,7 @@ export async function getOrder(name: string): Promise<OrderDetail | null> {
   }
 }
 
-/** The D11 stock-impact figures for the seller. Null on failure (the note is simply not shown). */
+/** The stock-impact figures for the seller. Null on failure (the note is simply not shown). */
 export async function getStockImpact(order: string): Promise<StockImpact | null> {
   try {
     const res = await frappeFetch(ORDER_METHODS.GET_STOCK_IMPACT, {
@@ -365,7 +365,7 @@ export async function declineOrder(order: string, reason?: string): Promise<Orde
   return orderWrite(ORDER_METHODS.DECLINE, { order, reason: why || undefined });
 }
 
-/** Cancel the order (D5 + D13 decide who may); a reason is required unless the buyer cancels. */
+/** Cancel the order (who may depends on the order's state); a reason is required unless the buyer cancels. */
 export async function cancelOrder(
   order: string,
   reason: string | undefined,
@@ -377,7 +377,7 @@ export async function cancelOrder(
   return orderWrite(ORDER_METHODS.CANCEL, { order, reason: why || undefined });
 }
 
-/** The buyer asks the seller to cancel a confirmed order (no slip sent yet, D5). */
+/** The buyer asks the seller to cancel a confirmed order (no slip sent yet). */
 export async function requestCancellation(order: string, reason: string): Promise<OrderActionResult> {
   const why = trimmed(reason);
   const error = reasonError(why, true, "a reason for cancelling");
@@ -401,7 +401,7 @@ export async function resolveCancellationRequest(
   });
 }
 
-/** After a rejected slip the seller can't cancel alone; they ask staff (D13). */
+/** After a rejected slip the seller can't cancel alone; they ask staff. */
 export async function requestStaffCancellation(order: string, reason: string): Promise<OrderActionResult> {
   const why = trimmed(reason);
   const error = reasonError(why, true, "a reason for cancelling");
@@ -444,7 +444,7 @@ export async function confirmReceived(order: string): Promise<OrderActionResult>
 }
 
 /**
- * The buyer's bank slip (multipart `file`) and payment details (D10). Validated with the same
+ * The buyer's bank slip (multipart `file`) and payment details. Validated with the same
  * rules the form uses; the backend re-checks the file's real content.
  */
 export async function uploadPaymentProof(
@@ -493,7 +493,7 @@ export async function uploadPaymentProof(
   }
 }
 
-// -- staff payments queue and all orders (Story 8.8) ------------------------------------------------
+// -- staff payments queue and all orders ------------------------------------------------------------
 
 /** The staff payments queue (three lists, oldest first, live counts). Null on failure. */
 export async function getPaymentQueue(limit?: number): Promise<PaymentQueue | null> {
@@ -538,7 +538,7 @@ export async function getAllOrders(status: OrderStatus | "all" = "all"): Promise
   }
 }
 
-/** Staff approve the payment on an order flagged after a rejected slip (D13). Reason required. */
+/** Staff approve the payment on an order flagged after a rejected slip. Reason required. */
 export async function approveFlaggedPayment(order: string, reason: string): Promise<OrderActionResult> {
   const why = trimmed(reason);
   const error = reasonError(why, true, "a reason for approving the payment");
@@ -546,7 +546,7 @@ export async function approveFlaggedPayment(order: string, reason: string): Prom
   return orderWrite(ORDER_METHODS.APPROVE_FLAGGED_PAYMENT, { order, reason: why }, { stockChanged: true });
 }
 
-/** Staff cancel the order, or refuse the seller's request to cancel it (D13). Reason required either way. */
+/** Staff cancel the order, or refuse the seller's request to cancel it. Reason required either way. */
 export async function resolveStaffCancellationRequest(
   order: string,
   decision: StaffCancellationDecision,

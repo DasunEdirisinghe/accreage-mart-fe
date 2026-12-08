@@ -41,7 +41,7 @@ function hrefFor(basePath: string, filter: OrderFilter, page = 1): string {
 /**
  * The buyer's or seller's order list: filter tabs, one card per order with its countdown, and
  * plain Older/Newer paging. Data comes from the server page; once a countdown reaches zero the
- * page silently re-fetches every 30 s until the order moves on (D14).
+ * page silently re-fetches every 30 s until the order moves on.
  */
 export function OrderList({
   perspective,

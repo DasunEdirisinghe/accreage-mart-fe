@@ -58,7 +58,7 @@ describe("validateBankDetails (mirrors update_my_bank_details)", () => {
   });
 });
 
-describe("Payment details card + D16 banner", () => {
+describe("Payment details card + missing-details banner", () => {
   it("shows the banner with a link to the card until details are saved, then both update at once", async () => {
     getMyBankDetails.mockResolvedValue(EMPTY);
     updateMyBankDetails.mockResolvedValue({ ok: true, details: SAVED });

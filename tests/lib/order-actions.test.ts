@@ -30,7 +30,7 @@ describe("nextStep — what the viewer may do now", () => {
       ["resolve_cancellation"],
     ],
     [
-      "confirmed after a rejected slip (D13)",
+      "confirmed after a rejected slip",
       { status: "confirmed", has_submitted_proof: true },
       ["upload_slip", "cancel"],
       ["request_staff_cancellation"],
@@ -42,13 +42,13 @@ describe("nextStep — what the viewer may do now", () => {
       [],
     ],
     [
-      "flagged for staff review (D13)",
+      "flagged for staff review",
       { status: "confirmed", has_submitted_proof: true, needs_staff_review: true, status_deadline: null },
       ["upload_slip", "cancel"],
       ["request_staff_cancellation"],
     ],
     [
-      "auction win, seller has no bank details (D16)",
+      "auction win, seller has no bank details",
       { status: "confirmed", source: "Auction", payment_details_pending: true, status_deadline: null },
       ["request_cancellation"],
       ["add_bank_details", "cancel"],
@@ -74,7 +74,7 @@ describe("nextStep — what the viewer may do now", () => {
   });
 });
 
-describe("canCancel (D5 + D13)", () => {
+describe("canCancel", () => {
   it.each<[Partial<OrderDetail>, boolean, boolean]>([
     [{ status: "pending_confirmation" }, true, true],
     [{ status: "negotiating" }, true, true],

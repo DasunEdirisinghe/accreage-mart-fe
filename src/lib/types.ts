@@ -1,5 +1,5 @@
 /**
- * Domain types mirroring the Accreage Mart ERD (SRS v1.0, Appendix B).
+ * Domain types mirroring the Accreage Mart ERD.
  * These shapes are what the Frappe backend will eventually return -
  * keep them stable so wiring the API later is a drop-in change.
  */
@@ -53,9 +53,8 @@ export interface Category {
 export type SellingType = "direct" | "auction";
 /**
  * MOCK ONLY. The in-memory demo listing that mock orders, auctions and chats still point at
- * (their epics replace them). Real listings are Frappe-backed and live in
+ * (until those features are wired to Frappe). Real listings are Frappe-backed and live in
  * src/types/listing.type.ts and src/types/marketplace.type.ts; nothing real may import this.
- * Removed, with the mock listing records, by the epics named in docs/epics/04-listing-management.
  */
 export type MockListingStatus = "pending" | "approved" | "rejected";
 
@@ -84,7 +83,7 @@ export interface MockListing {
 }
 
 /**
- * Real shapes, mirroring accreage_mart.api.auctions's responses (Epic 07). `status` is never
+ * Real shapes, mirroring accreage_mart.api.auctions's responses. `status` is never
  * stored — the backend derives it from the listing status + the clock + `cancelled`
  * (derive_auction_status()); `cancelled` takes priority over timing.
  */
@@ -170,7 +169,7 @@ export type NotificationChannel = "email" | "sms" | "in_app";
 
 /** Legacy mock-store shape, seeded by mock-data.ts and written by the mock
  *  orders/auctions services. Superseded by `AppNotification` below for the real,
- *  Frappe-backed bell (epic 06) — kept only so those still-mock write paths type-check. */
+ *  Frappe-backed bell — kept only so those still-mock write paths type-check. */
 export interface MockNotification {
   id: string;
   userId: string;
@@ -220,7 +219,7 @@ export interface Announcement {
   createdAt: string;
 }
 
-/** Marketplace-facing pricing taxonomy (Epic 03). Decouples the listing category a seller
+/** Marketplace-facing pricing taxonomy. Decouples the listing category a seller
  * picks from the raw priced-commodity list — many categories can share one commodity's
  * forecast, and a category can have none (Tools/Fertilizer/Other). Mirrors the backend
  * Category DocType 1:1; `name` is the Frappe docname (a random hash, not the title). */
@@ -235,7 +234,7 @@ export interface PricingCategory {
   commodity: string | null;
 }
 
-/** Row shape for /admin/commodities (Story 3.16, view-only). */
+/** Row shape for /admin/commodities (view-only). */
 export interface CommodityOverview {
   name: string;
   harti_category: string;
@@ -254,8 +253,8 @@ export interface ForecastDay {
   upper_bound: number;
 }
 
-/** Full Commodity fields + its current forecast, for /admin/commodities/[id] (Story 3.16,
- * view-only except for `is_active` — Story 5.2 added a single toggle to turn a commodity's
+/** Full Commodity fields + its current forecast, for /admin/commodities/[id].
+ * View-only except for `is_active`, a single toggle that turns a commodity's
  * suggestions off; no other create/edit/delete exists on either route). */
 export interface Commodity {
   name: string;
@@ -273,7 +272,7 @@ export interface Commodity {
   forecast_days: ForecastDay[];
 }
 
-/** The three horizon MAPE thresholds that gate a price suggestion (Story 5.1/5.3) — one
+/** The three horizon MAPE thresholds that gate a price suggestion — one
  * global setting, editable by Staff/Admin at /admin/settings/pricing. */
 export interface PriceSuggestionSettings {
   mape_threshold_1_7d: number;

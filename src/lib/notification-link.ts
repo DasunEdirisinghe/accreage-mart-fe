@@ -2,8 +2,8 @@ import type { Role } from "@/lib/types";
 
 /**
  * Maps a notification's source document to the route for the viewing role.
- * `document_type`/`document_name` are Notification Log's core fields (see
- * docs/epics/06-notification-management). Returns null when there is nothing
+ * `document_type`/`document_name` are Notification Log's core fields.
+ * Returns null when there is nothing
  * sensible to link to — callers render the row as plain text in that case.
  */
 export function resolveNotificationLink(

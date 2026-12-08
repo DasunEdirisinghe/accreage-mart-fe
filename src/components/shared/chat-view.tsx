@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { EmptyState } from "@/components/shared/empty-state";
 
 /**
- * Shared buyer/seller chat UI (SRS 2.10).
+ * Shared buyer/seller chat UI.
  * WIRING LATER: swap the store for frappe.realtime (socket.io) events.
  */
 export function ChatView({

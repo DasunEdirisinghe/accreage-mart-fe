@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import type { StockImpact } from "@/types/orders.type";
 
 /**
- * What the listing's stock looks like once every price-agreed order on it is paid (D11).
+ * What the listing's stock looks like once every price-agreed order on it is paid.
  * Informational only — the seller is never blocked; a shortfall is shown with an icon and words.
  */
 export function StockImpactNote({ impact, className }: { impact: StockImpact; className?: string }) {

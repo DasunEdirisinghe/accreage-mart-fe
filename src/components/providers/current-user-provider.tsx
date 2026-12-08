@@ -7,7 +7,7 @@
  *
  * Demo bridge: while the dashboards still read the in-memory mock store, a real
  * session resolves to a fixed mock identity per role so those pages keep working.
- * Each dashboard drops the bridge when its own epic wires it to Frappe.
+ * Each dashboard drops the bridge once it is wired to Frappe.
  */
 
 import * as React from "react";

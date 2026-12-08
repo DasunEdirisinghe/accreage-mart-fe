@@ -132,8 +132,8 @@ function BankDetailsForm({
 }
 
 /**
- * The seller's real "Payment details" card on /seller/profile (D10): where buyers pay them.
- * Saving it also starts the payment clock on any auction order that was waiting for it (D16).
+ * The seller's real "Payment details" card on /seller/profile: where buyers pay them.
+ * Saving it also starts the payment clock on any auction order that was waiting for it.
  */
 export function BankDetailsCard() {
   const bank = useBankDetails();

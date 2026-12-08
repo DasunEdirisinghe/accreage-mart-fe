@@ -5,7 +5,7 @@ import * as React from "react";
 const REFRESH_MS = 30_000;
 
 /**
- * D14: once a countdown on screen reaches zero, silently re-fetch every 30 s until the scheduler
+ * Once a countdown on screen reaches zero, silently re-fetch every 30 s until the scheduler
  * (every 5 min) has moved the order on. `keys` are the deadline keys currently on screen
  * (`deadlineKey()`); a key that leaves the list (its status/deadline changed) stops counting as
  * expired. Returns the callback each countdown calls when it hits zero.

@@ -46,7 +46,7 @@ import {
   type StockImpact,
 } from "@/types/orders.type";
 
-// -- where to pay (D10) -----------------------------------------------------------------------------
+// -- where to pay -----------------------------------------------------------------------------------
 
 /** The seller's bank account and the amount due, for the buyer once the price is locked. */
 export function PayToBox({ details, amountDue }: { details: SellerBankDetails; amountDue: number }) {
@@ -86,7 +86,7 @@ function sizeLabel(bytes: number): string {
 }
 
 /**
- * The buyer's slip upload (D10): a photo from the phone camera or a JPG/PNG/PDF file, previewed
+ * The buyer's slip upload: a photo from the phone camera or a JPG/PNG/PDF file, previewed
  * before sending, plus amount / date / bank / transfer reference / note. Validates as you type,
  * focuses the first error on submit, and flags (never blocks) an amount that differs from what is due.
  */
@@ -393,7 +393,7 @@ function SlipPreview({ proof }: { proof: PaymentProof }) {
   );
 }
 
-/** Paid vs expected, with a mismatch shown by text and icon (D10). */
+/** Paid vs expected, with a mismatch shown by text and icon. */
 export function PaidVsExpected({ proof }: { proof: PaymentProof }) {
   return (
     <div className="text-sm">
@@ -466,7 +466,7 @@ function SlipEntry({ proof, perspective }: { proof: PaymentProof; perspective: S
   );
 }
 
-/** Every slip on the order, newest first, kept as non-editable history (D13). */
+/** Every slip on the order, newest first, kept as non-editable history. */
 export function PaymentProofPanel({
   proofs,
   perspective,
@@ -505,7 +505,7 @@ export function ProofReview({
   buyerName: string;
   stockImpact: StockImpact | null;
   disabled?: boolean;
-  /** Staff review as a fallback (D6): the copy speaks of the seller's stock, not "your". */
+  /** Staff review as a fallback: the copy speaks of the seller's stock, not "your". */
   reviewer?: "seller" | "staff";
   onApprove: () => Promise<string | null>;
   onReject: (category: RejectCategory, reason: string) => Promise<string | null>;

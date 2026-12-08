@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 import { formatCountdown, formatDate, formatLKR, initials, timeAgo, timeRemaining } from "@/lib/utils";
 
 /**
- * Smoke test proving the Vitest harness runs (Epic 01, Story 1.1).
- * Every subsequent story ships its own tests.
+ * Smoke test proving the Vitest harness runs.
  */
 describe("formatLKR", () => {
   it("prefixes Rs. and groups thousands", () => {

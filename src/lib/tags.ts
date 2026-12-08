@@ -1,6 +1,6 @@
 /**
  * Next.js cache tags for `next: { tags }` reads and `revalidateTag(...)` after
- * mutations. Every tag is declared here — see docs/frontend-coding-guide.md.
+ * mutations. Every tag is declared here.
  */
 
 export enum USER_TAGS {

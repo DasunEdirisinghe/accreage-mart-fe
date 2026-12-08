@@ -44,7 +44,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 /**
- * Everything staff need to decide on one order without leaving the queue (D15): who, what, how
+ * Everything staff need to decide on one order without leaving the queue: who, what, how
  * much, the seller's or system's reason, the slip under review with paid vs expected, every
  * earlier slip, the offer history and the timeline — then the queue's decision buttons, each
  * confirmed once with a required reason. `onActed` gets the order as it is after the decision.

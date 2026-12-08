@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 
-/** Shared profile editor for buyers and sellers (SRS 2.2). */
+/** Shared profile editor for buyers and sellers. */
 export function ProfileForm() {
   const { user, sellerProfile, buyerProfile } = useCurrentUser();
   if (!user) return null;

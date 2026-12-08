@@ -14,7 +14,7 @@ interface BankDetailsContextValue {
 const BankDetailsContext = React.createContext<BankDetailsContextValue | null>(null);
 
 /**
- * The signed-in seller's bank details, shared by every /seller page so the D16 banner and the
+ * The signed-in seller's bank details, shared by every /seller page so the missing-details banner and the
  * Payment details card agree: saving the card hides the banner at once.
  */
 export function BankDetailsProvider({ children }: { children: React.ReactNode }) {

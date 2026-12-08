@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * A secondary order panel (timeline, offers, slips): collapsed behind a full-width toggle on
- * phones so the next step stays above the fold, always open from `lg` up (D15). Pure CSS — no
+ * phones so the next step stays above the fold, always open from `lg` up. Pure CSS — no
  * layout shift on load.
  */
 export function CollapsiblePanel({

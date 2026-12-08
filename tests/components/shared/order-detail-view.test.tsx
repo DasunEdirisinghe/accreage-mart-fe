@@ -64,7 +64,7 @@ describe("OrderDetailView", () => {
     expect(screen.getByRole("button", { name: "Cancel order" })).toBeInTheDocument();
   });
 
-  it("has no review form (D12)", () => {
+  it("has no review form", () => {
     show(makeOrderDetail({ status: "completed", action_by: "none", status_deadline: null, completed_on: "2026-11-28 10:00:00", invoice_no: "INV-0001" }), "buyer");
     expect(screen.queryByText(/Rate this transaction/)).not.toBeInTheDocument();
     expect(screen.queryByText(/review/i)).not.toBeInTheDocument();
@@ -98,7 +98,7 @@ describe("OrderDetailView", () => {
     expect(screen.getByRole("link", { name: "Add bank details" })).toHaveAttribute("href", "/seller/profile#payment-details");
   });
 
-  it("shows the seller the stock impact before they confirm (D11)", async () => {
+  it("shows the seller the stock impact before they confirm", async () => {
     actions.getStockImpact.mockResolvedValue({ unit: "kg", stock_now: 500, held_by_others: 300, held_order_count: 2, this_order: 300, this_order_pending: true, projected: -100, shortfall: 100 });
     show(makeOrderDetail(), "seller");
     await flush();
@@ -143,13 +143,13 @@ describe("OrderDetailView", () => {
     expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
   });
 
-  it("says payment details are pending for an auction win without bank details (D16)", () => {
+  it("says payment details are pending for an auction win without bank details", () => {
     show(makeOrderDetail({ status: "confirmed", source: "Auction", action_by: "seller", status_deadline: null, payment_details_pending: true }), "buyer");
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Waiting for the seller's payment details");
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
-  it("after a rejected slip the seller can only ask staff to cancel (D13)", () => {
+  it("after a rejected slip the seller can only ask staff to cancel", () => {
     const order = makeOrderDetail({
       status: "confirmed",
       action_by: "buyer",
@@ -194,7 +194,7 @@ describe("OrderDetailView", () => {
     for (const link of links) expect(link).toHaveAttribute("href", "/api/orders/ORD-00001/invoice");
   });
 
-  it("at zero hides the actions and re-fetches every 30 s until the status changes (D14)", async () => {
+  it("at zero hides the actions and re-fetches every 30 s until the status changes", async () => {
     const order = makeOrderDetail({ status_deadline: siteDateTimeIn(2_000, NOW) });
     actions.getOrder.mockResolvedValue(order);
     show(order, "seller");

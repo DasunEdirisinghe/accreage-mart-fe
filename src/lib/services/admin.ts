@@ -1,8 +1,8 @@
 /**
- * Admin service — web content and announcements (SRS 2.11).
+ * Admin service — web content and announcements.
  *
  * User / staff account management moved to the Frappe-wired server actions in
- * src/app/actions/admin-accounts.ts (Story 1.14).
+ * src/app/actions/admin-accounts.ts.
  */
 
 import { mutate, nextId } from "@/lib/store";

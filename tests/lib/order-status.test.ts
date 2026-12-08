@@ -106,7 +106,7 @@ describe("deadlineCopy", () => {
     });
   });
 
-  it("explains an auction order waiting for the seller's bank details (no clock yet, D16)", () => {
+  it("explains an auction order waiting for the seller's bank details (no clock yet)", () => {
     const order = makeOrder({ status: "confirmed", source: "Auction", action_by: "seller", status_deadline: null, on_expiry: null });
     expect(deadlineCopy(order, "buyer")?.text).toBe("Seller must add bank details so the buyer can pay");
     expect(deadlineCopy(order, "buyer")?.deadline).toBeNull();

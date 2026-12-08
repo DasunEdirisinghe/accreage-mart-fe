@@ -14,7 +14,7 @@ const FAST_TICK_MS = 1_000;
  * mount to avoid a hydration mismatch.
  *
  * Hours/minutes refresh every 30 s; in the last hour it shows minutes + seconds and ticks every
- * second; at zero it shows `expiredLabel` and calls `onExpire` once (D14).
+ * second; at zero it shows `expiredLabel` and calls `onExpire` once.
  */
 export function TimeLeft({
   endTime,

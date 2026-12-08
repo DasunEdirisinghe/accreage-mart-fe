@@ -26,7 +26,7 @@ export interface OrderFormListing {
 
 type FieldErrors = { quantity?: string; offer_price?: string };
 
-/** The same rules place_order applies (REQ-1, D1), so the buyer sees them while typing. */
+/** The same rules place_order applies, so the buyer sees them while typing. */
 export function validateOrder(
   listing: OrderFormListing,
   quantityText: string,

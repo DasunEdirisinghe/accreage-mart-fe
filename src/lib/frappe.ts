@@ -2,7 +2,7 @@
  * The single Frappe fetch wrapper. Nothing else calls `fetch` to the backend.
  *
  * Server-only: reads the session cookie for the `sid`. Never import into a client
- * component. See docs/frontend-backend-connection.md and docs/frontend-coding-guide.md.
+ * component.
  */
 
 import { getSession } from "@/lib/session";

@@ -1,5 +1,5 @@
 /**
- * Plain-word order statuses, list filters and the "who must act, by when" wording (D14, D15).
+ * Plain-word order statuses, list filters and the "who must act, by when" wording.
  * Pure functions so every order screen says the same thing.
  */
 
@@ -83,7 +83,7 @@ export function needsAction(order: OrderSummary, perspective: OrderPerspective):
   return perspective === "seller" && order.status === "confirmed" && order.cancel_requested;
 }
 
-// -- who must act, by when (D14) --------------------------------------------------------------------
+// -- who must act, by when --------------------------------------------------------------------------
 
 export interface DeadlineCopy {
   /** The sentence before the countdown, e.g. "You must confirm the order". */

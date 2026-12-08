@@ -18,7 +18,7 @@ export interface MarketplaceAuction {
   duration_hours?: number;
   /** pending | rejected | scheduled | live | ended | hidden | suspended | archived */
   status: string;
-  /** False until the auction epic adds bidding. */
+  /** Whether bids can be placed on this auction. */
   bidding_enabled: boolean;
 }
 

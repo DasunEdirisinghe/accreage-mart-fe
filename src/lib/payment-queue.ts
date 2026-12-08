@@ -1,5 +1,5 @@
 /**
- * Pure helpers for the staff payments queue (/admin/payments, Story 8.8): one row shape for the
+ * Pure helpers for the staff payments queue (/admin/payments): one row shape for the
  * three queues, which item opens after an action, how long an item has waited, and the
  * all-orders search.
  */

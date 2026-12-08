@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  *
  * Real listing code must never reach the in-memory mock store, and the mock store must never
  * reach into real code. Mock listings, orders, auctions and chats still exist for pages whose
- * epics are not built yet; this keeps them from leaking into, or breaking, the real ones.
+ * features are not built yet; this keeps them from leaking into, or breaking, the real ones.
  */
 
 const ROOT = join(__dirname, "..", "..", "src");
@@ -136,7 +136,7 @@ describe("the retired mock listing code is gone", () => {
   });
 });
 
-describe("the retired mock order code is gone (Stories 8.7 and 8.8)", () => {
+describe("the retired mock order code is gone", () => {
   const files = sourceFiles(ROOT).map(rel);
 
   it("has no mock order service, seed rows, store slices or legacy order types", () => {
@@ -156,14 +156,14 @@ describe("the retired mock order code is gone (Stories 8.7 and 8.8)", () => {
     expect(offenders.map(rel)).toEqual([]);
   });
 
-  it("has no mock review form on the order page (D12)", () => {
+  it("has no mock review form on the order page", () => {
     const engagement = readFileSync(join(ROOT, "lib/services/engagement.ts"), "utf8");
     expect(engagement).not.toMatch(/\bsubmitReview\b/);
     const view = readFileSync(join(ROOT, "components/shared/order-detail-view.tsx"), "utf8");
     expect(view).not.toMatch(/services\/engagement|Rate this transaction/);
   });
 
-  it("keeps the mock review pages (Module 8)", () => {
+  it("keeps the mock review pages", () => {
     expect(files).toContain("app/admin/reviews/page.tsx");
     expect(files).toContain("app/buyer/reviews/page.tsx");
   });

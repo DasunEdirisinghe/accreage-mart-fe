@@ -1,6 +1,6 @@
 /**
  * Reviews, inquiries, chat and notifications, mock implementation
- * (SRS 2.8, 2.9, 2.10). WIRING LATER: Frappe resources Review, Inquiry,
+ * WIRING LATER: Frappe resources Review, Inquiry,
  * Chat Message + frappe.realtime for live chat.
  */
 
@@ -80,4 +80,4 @@ export function sendMessage(threadId: string, senderId: string, text: string): v
 
 /* ----------------------------- notifications ---------------------------- */
 // WIRED: real notifications live in Frappe's Notification Log, reachable via
-// src/app/actions/notifications.ts. See docs/epics/06-notification-management.
+// src/app/actions/notifications.ts.

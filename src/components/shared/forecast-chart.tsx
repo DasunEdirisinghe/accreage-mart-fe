@@ -15,7 +15,7 @@ import type { ForecastPoint } from "@/lib/types";
 
 /**
  * Prophet-style forecast chart: actual history, yhat forecast line and the
- * 90% prediction interval band. Mirrors Figure 3.12 of the interim report.
+ * 90% prediction interval band.
  *
  * Only needs `points` — accepts any object with that shape (e.g. `CategoryForecast`,
  * or a plain `{ points }` built from a different backend payload) rather than requiring

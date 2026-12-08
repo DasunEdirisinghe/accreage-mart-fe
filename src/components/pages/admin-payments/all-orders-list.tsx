@@ -18,7 +18,7 @@ import { ORDER_STATUSES, type AllOrdersResult, type OrderStatus, type OrderSumma
 type StatusChoice = OrderStatus | "all";
 
 /**
- * Every order on the platform, read-only (Story 8.8). The status filter re-loads from the
+ * Every order on the platform, read-only. The status filter re-loads from the
  * backend; the search filters the loaded rows as you type. A row opens the read-only side panel.
  * A table on wide screens, cards on phones. Reloads silently (old rows stay until new ones land).
  */

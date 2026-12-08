@@ -8,7 +8,7 @@ import { setCommodityActive } from "@/app/actions/pricing";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 
-/** The one write control on the otherwise view-only commodity detail page (Story 5.2) —
+/** The one write control on the otherwise view-only commodity detail page —
  * turns a commodity's price suggestions off for every category linked to it, without
  * touching any of its data. */
 export function CommodityActiveToggle({ name, isActive }: { name: string; isActive: boolean }) {

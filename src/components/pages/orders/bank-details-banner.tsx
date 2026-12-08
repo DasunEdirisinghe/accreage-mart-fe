@@ -12,7 +12,7 @@ export const BANK_DETAILS_MESSAGE =
   "Add your bank details so buyers can pay you. You can't list products until you do.";
 export const BANK_DETAILS_HREF = "/seller/profile#payment-details";
 
-/** D16: the "add bank details" note, as a banner or as the create-listing page's body. */
+/** The "add bank details" note, as a banner or as the create-listing page's body. */
 export function BankDetailsNotice({ className }: { className?: string }) {
   return (
     <div
@@ -32,7 +32,7 @@ export function BankDetailsNotice({ className }: { className?: string }) {
 }
 
 /**
- * Shown on every /seller page until the seller's bank details are saved (D16). Hidden on the
+ * Shown on every /seller page until the seller's bank details are saved. Hidden on the
  * create-listing page, which shows the same notice in place of the form, and while unknown.
  */
 export function BankDetailsBanner() {

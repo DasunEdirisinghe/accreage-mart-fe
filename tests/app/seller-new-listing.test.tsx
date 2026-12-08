@@ -13,7 +13,7 @@ import NewListingPage from "@/app/seller/listings/new/page";
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("/seller/listings/new (D16)", () => {
+describe("/seller/listings/new", () => {
   it("shows the bank-details message instead of the form until details are saved", async () => {
     getMyBankDetails.mockResolvedValue({ bank_name: null, bank_branch: null, account_name: null, account_number: null, complete: false });
     render(await NewListingPage());

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 export default async function NewListingPage() {
   const [categories, bank] = await Promise.all([getListingCategories(), getMyBankDetails()]);
-  // D16: no listing without bank details (the backend refuses it too). Unknown -> show the form.
+  // No listing without bank details (the backend refuses it too). Unknown -> show the form.
   const blocked = bank !== null && !bank.complete;
 
   return (

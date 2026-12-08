@@ -33,16 +33,16 @@ import { invoiceUrl } from "@/lib/payment-slip";
 import { formatLKR } from "@/lib/utils";
 import type { OrderDetail, OrderPerspective, StockImpact } from "@/types/orders.type";
 
-/** Background refresh while the order is still moving (D14 at zero, and the other party's actions). */
+/** Background refresh while the order is still moving (a countdown reaching zero, or the other party acting). */
 export const ORDER_REFRESH_MS = 30_000;
 
 const PRICE_LOCKED = new Set(["confirmed", "payment_review", "paid", "delivered", "completed"]);
 
 /**
- * One order, for its buyer or its seller (SRS 2.5, Story 8.7). Leads with the deadline banner and
+ * One order, for its buyer or its seller. Leads with the deadline banner and
  * the viewer's next step; the summary, slips, offers and timeline follow (collapsible on phones).
  * The first load comes from the server page; afterwards the order re-fetches silently every 30 s
- * while it is active — it only replaces data, never remounts a form or shows a spinner (D15).
+ * while it is active — it only replaces data, never remounts a form or shows a spinner.
  */
 export function OrderDetailView({
   orderName,

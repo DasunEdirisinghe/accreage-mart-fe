@@ -1,7 +1,7 @@
 import { siteNow } from "@/lib/listing-time";
 import type { ListingStatusLabel, MyListingCard, StockState } from "@/types/listing.type";
 
-/** Seller-facing status labels (the SRS words: Pending Approval, Published, Rejected). */
+/** Seller-facing status labels (Pending Approval, Published, Rejected). */
 const LABELS: Record<ListingStatusLabel, string> = {
   "Pending Approval": "Pending Approval",
   Approved: "Published",

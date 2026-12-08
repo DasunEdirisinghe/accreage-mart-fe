@@ -26,7 +26,7 @@ import type { ReviewQueueItem } from "@/types/listing-review.type";
 
 /** Pending Auction-type listings reuse the same staff queue /admin/approvals reads, narrowed
  * here so review decisions can go through api.auctions.review_auction (the auction-specific
- * endpoint Epic 07 built), which /admin/approvals's generic approve/reject does not use.
+ * endpoint), which /admin/approvals's generic approve/reject does not use.
  * Already-approved auctions that are still scheduled or live are listed separately so staff
  * can cancel one with a reason via api.auctions.cancel_auction. */
 export default function AuctionApprovalsPage() {

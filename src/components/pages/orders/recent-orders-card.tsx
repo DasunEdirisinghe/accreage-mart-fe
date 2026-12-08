@@ -12,7 +12,7 @@ import { useDeadlineRefresh } from "@/hooks/use-deadline-refresh";
 import { deadlineKey } from "@/lib/order-status";
 import type { OrderDashboard, OrderPerspective } from "@/types/orders.type";
 
-/** The dashboard's latest-orders card, each row with its countdown (D14). */
+/** The dashboard's latest-orders card, each row with its countdown. */
 export function RecentOrdersCard({
   perspective,
   data,

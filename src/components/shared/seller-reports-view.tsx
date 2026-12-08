@@ -23,7 +23,7 @@ import {
 
 /**
  * Seller reports: sales figures and the latest orders are real (get_order_stats / the seller's
- * order list, D12); the forecast and trust score are still demo data.
+ * order list); the forecast and trust score are still demo data.
  */
 export function SellerReportsView({
   stats,

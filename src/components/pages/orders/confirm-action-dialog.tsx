@@ -23,7 +23,7 @@ export interface ReasonField {
 }
 
 /**
- * The one confirmation an irreversible order action asks (D15): states the consequence, takes an
+ * The one confirmation an irreversible order action asks: states the consequence, takes an
  * optional or required reason, shows a pending state and keeps the dialog open with the error
  * if the backend refuses. `onConfirm` resolves to an error message, or null on success.
  */

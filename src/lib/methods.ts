@@ -1,7 +1,6 @@
 /**
  * Every Frappe method path the frontend calls, as enums.
  * No method string is written inline anywhere else — add a constant here first.
- * See docs/frontend-coding-guide.md.
  */
 
 export enum AUTH_METHODS {
@@ -156,9 +155,9 @@ export enum ORDER_METHODS {
   STATS = "accreage_mart.api.orders.get_order_stats",
   /** The staff payments queue, oldest first: slips to review, flagged orders, seller cancel requests. Staff. */
   LIST_PENDING_PROOFS = "accreage_mart.api.orders.list_pending_proofs",
-  /** Approve the payment on an order flagged for staff review (reason required, D13). Staff. */
+  /** Approve the payment on an order flagged for staff review (reason required). Staff. */
   APPROVE_FLAGGED_PAYMENT = "accreage_mart.api.orders.approve_flagged_payment",
-  /** Cancel the order or refuse a seller's request to cancel it (reason required, D13). Staff. */
+  /** Cancel the order or refuse a seller's request to cancel it (reason required). Staff. */
   RESOLVE_STAFF_CANCELLATION_REQUEST = "accreage_mart.api.orders.resolve_staff_cancellation_request",
   /** The caller's own bank details (where buyers pay). Verified seller. */
   GET_MY_BANK_DETAILS = "accreage_mart.api.orders.get_my_bank_details",
@@ -170,15 +169,15 @@ export enum ORDER_METHODS {
   CONFIRM = "accreage_mart.api.orders.confirm_order",
   /** Turn down a listed-price order (optional reason); cancels it. Seller. */
   DECLINE = "accreage_mart.api.orders.decline_order",
-  /** Stock now / held by other orders / projected after this one (D11). Seller / Staff. */
+  /** Stock now / held by other orders / projected after this one. Seller / Staff. */
   GET_STOCK_IMPACT = "accreage_mart.api.orders.get_stock_impact",
-  /** Cancel per D5 + D13 (reason required for seller / staff). Buyer, seller or staff. */
+  /** Cancel the order (reason required for seller / staff). Buyer, seller or staff. */
   CANCEL = "accreage_mart.api.orders.cancel_order",
   /** Ask the seller to cancel a confirmed order with no slip (reason required). Buyer. */
   REQUEST_CANCELLATION = "accreage_mart.api.orders.request_cancellation",
   /** Accept (cancels) or refuse (optional reason) the buyer's cancellation request. Seller. */
   RESOLVE_CANCELLATION_REQUEST = "accreage_mart.api.orders.resolve_cancellation_request",
-  /** After a rejected slip, ask staff to cancel (reason required, D13). Seller. */
+  /** After a rejected slip, ask staff to cancel (reason required). Seller. */
   REQUEST_STAFF_CANCELLATION = "accreage_mart.api.orders.request_staff_cancellation",
   /** Multipart `file` (JPG/PNG/PDF, 5 MB) + payment details on a confirmed order. Buyer. */
   UPLOAD_PAYMENT_PROOF = "accreage_mart.api.orders.upload_payment_proof",

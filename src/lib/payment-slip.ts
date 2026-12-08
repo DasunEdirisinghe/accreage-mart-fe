@@ -1,6 +1,6 @@
 /**
- * Payment-slip rules shared by the upload form (validate as you type, D15) and the server action,
- * mirroring `upload_payment_proof` / `validate_slip` in the backend (D10). Pure functions.
+ * Payment-slip rules shared by the upload form (validate as you type) and the server action,
+ * mirroring `upload_payment_proof` / `validate_slip` in the backend. Pure functions.
  */
 
 import type { PaymentSlipField } from "@/types/orders.type";
@@ -75,7 +75,7 @@ export function slipDetailErrors(values: SlipDetails, placedOn: string, today: s
   return errors;
 }
 
-/** True when the typed amount differs from what is due (highlighted, never blocked - D10). */
+/** True when the typed amount differs from what is due (highlighted, never blocked). */
 export function amountDiffers(amountPaid: string | number, due: number): boolean {
   const amount = typeof amountPaid === "number" ? amountPaid : Number(String(amountPaid).trim());
   if (!Number.isFinite(amount) || amount <= 0) return false;

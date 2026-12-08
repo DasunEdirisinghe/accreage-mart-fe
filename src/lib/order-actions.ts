@@ -1,7 +1,7 @@
 /**
- * "Your next step" on the order page (D15): the headline and exactly the actions the viewer may
+ * "Your next step" on the order page: the headline and exactly the actions the viewer may
  * take for the order's status and flags. Mirrors the backend guards in api/orders.py and the
- * D5 + D13 cancel rules in utils/order.py `can_transition` / `cancel_refusal`, so a button only
+ * cancel rules in utils/order.py `can_transition` / `cancel_refusal`, so a button only
  * appears when the backend would accept it. Pure, so the whole table is unit-tested.
  */
 
@@ -16,15 +16,15 @@ export type OrderAction =
   | "respond_offer"
   /** Buyer: pay and upload the slip. */
   | "upload_slip"
-  /** Buyer: ask the seller to cancel a confirmed order with no slip (D5). */
+  /** Buyer: ask the seller to cancel a confirmed order with no slip. */
   | "request_cancellation"
-  /** Cancel directly, where D5 / D13 allow it. */
+  /** Cancel directly, where the cancel rules allow it. */
   | "cancel"
   /** Seller: accept or refuse the buyer's cancellation request. */
   | "resolve_cancellation"
-  /** Seller: after a rejected slip, ask staff to cancel (D13). */
+  /** Seller: after a rejected slip, ask staff to cancel. */
   | "request_staff_cancellation"
-  /** Seller: add bank details so the buyer can pay (D16 auction-win orders). */
+  /** Seller: add bank details so the buyer can pay (auction-win orders). */
   | "add_bank_details"
   /** Seller: approve / reject the waiting slip. */
   | "review_slip"
@@ -50,7 +50,7 @@ export function openOfferParty(order: Pick<OrderDetail, "offers">): "Buyer" | "S
 }
 
 /**
- * Whether the viewer may cancel this order directly now (D5 + D13). Before the price is agreed
+ * Whether the viewer may cancel this order directly now. Before the price is agreed
  * the buyer cancels freely and the seller with a reason; once confirmed, the seller only while no
  * slip was ever sent, the buyer only after one was; never while a slip is under review or once paid.
  */
@@ -198,7 +198,7 @@ export function nextStep(order: OrderDetail, perspective: OrderPerspective): Nex
   return { ...step, actions: step.actions.filter((action) => action !== "cancel" || canCancel(order, perspective)) };
 }
 
-/** The seller is about to commit stock (confirm / accept / approve) or still could: show the D11 note. */
+/** The seller is about to commit stock (confirm / accept / approve) or still could: show the stock-impact note. */
 export function showsStockImpact(order: OrderDetail): boolean {
   return ["pending_confirmation", "negotiating", "confirmed", "payment_review"].includes(order.status);
 }

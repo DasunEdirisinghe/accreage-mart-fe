@@ -84,7 +84,7 @@ describe("OrderList", () => {
     expect(screen.getByRole("link", { name: /Older/ })).toHaveAttribute("href", "/buyer/orders?filter=completed&page=3");
   });
 
-  it("at zero shows \"Time's up — updating…\" and silently re-fetches every 30 s (D14)", () => {
+  it("at zero shows \"Time's up — updating…\" and silently re-fetches every 30 s", () => {
     const order = makeOrder({ status_deadline: siteDateTimeIn(2_000, NOW) });
     render(<OrderList perspective="seller" data={makeOrderList([order])} filter="all" basePath="/seller/orders" />);
     expect(screen.getByRole("link", { name: /Fresh Carrots/ })).toHaveTextContent("0m 02s left");

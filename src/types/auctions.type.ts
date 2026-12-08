@@ -1,4 +1,4 @@
-/** Backend response shapes for the auction/bid endpoints (api/auctions.py, Epic 07). */
+/** Backend response shapes for the auction/bid endpoints (api/auctions.py). */
 
 import type { Auction, Bid } from "@/lib/types";
 import type { MarketplaceSeller } from "@/types/marketplace.type";

@@ -8,7 +8,7 @@ const enabled = (listing: ReturnType<typeof makeMyListing>) =>
   listingActions(listing).filter((a) => a.enabled).map((a) => a.action);
 
 describe("labels", () => {
-  it("uses the SRS words for a seller", () => {
+  it("uses the seller-facing words", () => {
     expect(statusLabel("Approved")).toBe("Published");
     expect(statusLabel("Pending Approval")).toBe("Pending Approval");
     expect(statusLabel("Rejected")).toBe("Rejected");

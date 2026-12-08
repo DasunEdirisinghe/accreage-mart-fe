@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { OrderPerspective, OrderSummary } from "@/types/orders.type";
 
 /**
- * The order page's prominent "who must act, by when" banner (D14): the same words as the list
+ * The order page's prominent "who must act, by when" banner: the same words as the list
  * rows' DeadlineNote, larger, with the countdown on its own line. The viewer's own turn is marked
  * with an icon and "Your turn", never by colour alone. At zero it says "Time's up — updating…"
  * and calls `onExpire` once; the page hides the action buttons and re-fetches.

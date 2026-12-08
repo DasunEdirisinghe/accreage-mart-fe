@@ -68,10 +68,10 @@ function approvalToast(order: OrderDetail): string {
 }
 
 /**
- * The single obvious next step for the viewer (D15), directly under the deadline banner: what
+ * The single obvious next step for the viewer, directly under the deadline banner: what
  * they must do now with the controls for it, or what they are waiting for. Shows exactly the
  * actions `nextStep()` allows; irreversible ones confirm once in a dialog naming the consequence.
- * At zero on the countdown (`timesUp`) the actions are hidden until the new status lands (D14).
+ * At zero on the countdown (`timesUp`) the actions are hidden until the new status lands.
  */
 export function NextStepBox({
   order,

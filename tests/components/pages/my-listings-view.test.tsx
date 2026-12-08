@@ -88,7 +88,7 @@ describe("MyListingsView: tabs, search, paging", () => {
 });
 
 describe("MyListingsView: a listing's card", () => {
-  it("shows the status as the SRS word, the type and the details", () => {
+  it("shows the seller-facing status word, the type and the details", () => {
     render(<MyListingsView data={data([makeMyListing({ status: "Approved", quantity_available: 1500 })])} />);
     const card = screen.getByRole("heading", { name: "Fresh Carrots" }).closest("div")!.parentElement!;
     expect(within(card).getByText("Published")).toBeInTheDocument();

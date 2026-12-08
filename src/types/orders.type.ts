@@ -1,5 +1,5 @@
 /**
- * Backend response shapes for the order endpoints (accreage_mart/api/orders.py, Epic 08).
+ * Backend response shapes for the order endpoints (accreage_mart/api/orders.py).
  * Field names match the backend payloads exactly — no translation layer.
  *
  * Datetimes are the site's wall-clock time ("YYYY-MM-DD HH:MM:SS[.ffffff]", Asia/Colombo);
@@ -42,10 +42,10 @@ export const SALE_ORDER_STATUSES: readonly OrderStatus[] = ["paid", "delivered",
 
 export type OrderSource = "Direct" | "Auction";
 
-/** Who must act on the order now (D14). */
+/** Who must act on the order now. */
 export type OrderActionBy = "buyer" | "seller" | "staff" | "none";
 
-/** What happens when `status_deadline` passes (D14). */
+/** What happens when `status_deadline` passes. */
 export type OrderOnExpiry = "cancel" | "staff_review" | "auto_complete" | null;
 
 /** How the caller relates to the order. */
@@ -151,7 +151,7 @@ export interface SellerBankDetails {
 }
 
 /**
- * get_stock_impact, and `stock_impact` on the confirm / accept responses (D11): what the listing's
+ * get_stock_impact, and `stock_impact` on the confirm / accept responses: what the listing's
  * stock looks like once every price-agreed order on it is paid. Informational, never blocks.
  */
 export interface StockImpact {
@@ -168,7 +168,7 @@ export interface StockImpact {
   shortfall: number;
 }
 
-/** `stock_update` on a payment approval: the stock change it made (floored at 0, D11). */
+/** `stock_update` on a payment approval: the stock change it made (floored at 0). */
 export interface StockUpdate {
   unit: string;
   stock_before: number;
@@ -216,7 +216,7 @@ export interface OrderStats {
   paid_value: number;
 }
 
-/** The order-list filter tabs (Story 8.6). */
+/** The order-list filter tabs. */
 export type OrderFilter = "all" | "action_needed" | "in_progress" | "completed" | "cancelled";
 
 /** Which side of the order the screen is for. */
@@ -250,7 +250,7 @@ export interface BankDetailsFormState {
   errors?: Partial<Record<keyof SellerBankDetails, string[]>>;
 }
 
-// -- order detail writes (Story 8.7) ----------------------------------------------------------------
+// -- order detail writes ----------------------------------------------------------------------------
 
 /** Every order write returns the order as it is now, or a plain-words refusal. */
 export type OrderActionResult = { ok: true; order: OrderDetail } | { ok: false; error: string };
@@ -264,7 +264,7 @@ export const REJECT_CATEGORIES: readonly RejectCategory[] = [
   "Payment not received",
 ];
 
-/** The slip upload form's fields (multipart `file` plus the D10 payment details). */
+/** The slip upload form's fields (multipart `file` plus the payment details). */
 export type PaymentSlipField = "file" | "amount_paid" | "paid_on" | "paid_from_bank" | "transfer_reference" | "note";
 
 export interface PaymentSlipFormState {
@@ -274,7 +274,7 @@ export interface PaymentSlipFormState {
   errors?: Partial<Record<PaymentSlipField, string[]>>;
 }
 
-// -- staff payments queue (Story 8.8) ---------------------------------------------------------------
+// -- staff payments queue ---------------------------------------------------------------------------
 
 /** A slip waiting for a decision, with its order. */
 export interface QueueProofItem {

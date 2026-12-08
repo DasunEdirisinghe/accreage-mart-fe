@@ -93,7 +93,7 @@ export default function AuctionDetailPage() {
   const { auction, listing, bids, highest_bid: highestBid } = details;
   const myHighest = user && bids.length ? bids.find((b) => b.bidder === user.email) : null;
 
-  // Mirrors Story 7.1's server-side rule: must simply exceed the current highest (or min_bid
+  // Mirrors the server-side bid rule: must simply exceed the current highest (or min_bid
   // if there are no bids yet), no minimum raise.
   const minRequired = highestBid ? highestBid.amount : auction.min_bid;
   const amountNumber = amount.trim() === "" ? null : Number(amount);

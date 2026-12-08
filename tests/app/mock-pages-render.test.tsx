@@ -96,10 +96,10 @@ import type { CurrentUserInfo } from "@/lib/current-user-info";
 import { makeOrder, makeStats } from "../helpers/orders";
 
 /**
- * The demo (mock-store) pages. Their epics are not built yet, so they keep running on mock
+ * The demo (mock-store) pages. They are not wired to Frappe yet, so they keep running on mock
  * orders and chats, which point at mock listings. These tests make sure those pages still
  * render, and that none of them links into the real marketplace with a mock listing id (which
- * would now be a dead link). Auctions/bids are real as of Epic 07 (mocked here via
+ * would now be a dead link). Auctions/bids are real (mocked here via
  * @/app/actions/auctions, same as marketplace/listing-review above).
  */
 

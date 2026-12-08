@@ -1,74 +1,65 @@
 # Accreage Mart — Frontend
 
-Next.js frontend for **Accreage Mart**, the AI-powered agricultural B2B marketplace for Sri Lanka
-(Final Year Project, ITE 3999 — University of Moratuwa).
+Next.js frontend for **Accreage Mart**, an agricultural B2B marketplace for Sri Lanka with
+price forecasting (Final Year Project, ITE 3999 — University of Moratuwa).
 
-Frontend-only build with an **interactive in-memory mock data layer**. Every module from the SRS
-is navigable: listings with staff approval, live auctions with bidding, orders with payment-proof
-workflow, Prophet-style forecast dashboards, reviews with AI sentiment, inquiries, chat, and full
-admin/staff panels.
+It talks to a Frappe backend (the `accreage_mart` app). Accounts, listings, auctions, orders
+and payments, notifications and price forecasting data are served by that backend. Chat,
+reviews, inquiries and web content still run on an in-memory demo store, as do some dashboard
+and report figures.
 
 ## Stack
 
 - Next.js 15 (App Router, TypeScript)
 - Tailwind CSS 3 + shadcn/ui (Radix primitives)
-- Recharts (forecast & report charts)
+- Recharts (forecast and report charts)
 - Sonner (toasts)
+- Vitest + React Testing Library
 
 ## Run
+
+Start the Frappe backend first, then copy the example environment file and fill it in:
+
+```bash
+cp .env.example .env.local
+```
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
+npm run test     # unit and component tests
 npm run build    # production build
 ```
 
-## Demo accounts
-
-Use the **quick sign-in cards on /login**, or the role switcher in the avatar menu (top-right)
-to jump between Buyer / Seller / Staff / Admin instantly.
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_FRAPPE_URL` | Base URL of the Frappe site |
+| `SECRET_COOKIE_PASSWORD` | Key that encrypts the session cookie |
+| `NEXT_PUBLIC_ENABLE_DEMO_LOGIN` | Shows quick sign-in cards for the demo accounts |
 
 ## Where things live
 
 ```
 src/
   app/
-    (site)/        public pages: landing, marketplace, auctions, auth, about, contact
-    buyer/         buyer dashboard: orders, bids, chat, reviews, inquiries, profile
-    seller/        seller dashboard: listings (+create with AI price), orders, auctions,
-                   inventory, reports & forecasts, chat, profile
-    admin/         staff/admin: approvals, auction review, payment review, users,
-                   inquiries, feedback moderation, web content, staff, reports
+    (site)/        public pages: landing, marketplace, auctions, sellers, auth
+    buyer/         buyer dashboard
+    seller/        seller dashboard
+    admin/         staff and admin area
+    actions/       server actions that call the Frappe API
   components/
     ui/            shadcn/ui primitives
-    shared/        listing card, forecast chart, chat view, order detail, etc.
-    layout/        site header/footer, dashboard shell (sidebar + role guard)
-  lib/
-    types.ts       domain types mirroring the ERD (keep in sync with Frappe DocTypes)
-    mock-data.ts   Sri Lankan seed data (relative dates keep auctions "live")
-    store.ts       in-memory interactive store (pub/sub)
-    services/      listings / auctions / orders / engagement / admin
-  hooks/use-db.ts  React subscription to the store
+    shared/        components used across roles
+    pages/         page-specific components
+    layout/        site header/footer, dashboard shell
+  lib/             helpers, Frappe client, session and route guard
+    services/      demo-store services for features not yet on the backend
+    types.ts       domain types
+  types/           backend response shapes
+tests/             mirrors src/
 ```
 
-## Wiring the Frappe backend later
+## Notes
 
-The UI never touches the store directly — it goes through `src/lib/services/*`. To wire the
-backend, replace each service function body with a Frappe REST call and keep the signature:
-
-| Service | Mock today | Frappe later |
-|---|---|---|
-| `listings.createListing` | store mutation | `POST /api/resource/Listing` |
-| `listings.suggestPrice` | forecast lookup | `GET /api/method/accreage.api.suggest_price` |
-| `auctions.placeBid` | store mutation | `POST /api/method/accreage.api.place_bid` + realtime |
-| `orders.placeOrder` | store mutation | `POST /api/resource/Order` |
-| `orders.uploadPaymentProof` | store mutation | `POST /api/method/upload_file` + link |
-| auth (`auth-provider.tsx`) | role switcher | `POST /api/method/login`, session cookie |
-| chat / live bids | store polling | `frappe.realtime` (socket.io) |
-
-Then swap `useDB()` reads for data-fetching hooks (SWR / React Query) per page.
-
-Notes:
-- Store state resets on full page reload (by design — no persistence).
-- `next.config.mjs` already allows Unsplash/placehold image hosts if you replace emoji
-  visuals with real photos.
+- Demo store state resets on a full page reload.
+- Payments are manual: the buyer uploads a bank slip, which is then reviewed.

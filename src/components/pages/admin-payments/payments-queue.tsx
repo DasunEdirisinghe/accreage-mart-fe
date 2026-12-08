@@ -33,7 +33,7 @@ import { orderDate } from "@/lib/order-status";
 import { formatLKR } from "@/lib/utils";
 import type { AllOrdersResult, OrderSummary, PaymentQueue, PaymentQueueTab } from "@/types/orders.type";
 
-/** Silent background refresh of the queue counts and lists (D15). */
+/** Silent background refresh of the queue counts and lists. */
 export const QUEUE_REFRESH_MS = 30_000;
 
 type Tab = PaymentQueueTab | "all";
@@ -136,7 +136,7 @@ function QueueItem({
 }
 
 /**
- * The staff payments queue (Story 8.8): three queues with live counts, oldest first, plus the
+ * The staff payments queue: three queues with live counts, oldest first, plus the
  * read-only all-orders list. A row opens the evidence side panel; after a decision the next row
  * in the same queue opens on its own. Everything refreshes silently every 30 s.
  */

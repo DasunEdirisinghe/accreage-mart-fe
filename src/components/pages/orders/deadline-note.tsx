@@ -10,7 +10,7 @@ import type { OrderPerspective, OrderSummary } from "@/types/orders.type";
 export const TIMES_UP_LABEL = "Time's up — updating…";
 
 /**
- * Who must act on the order and how long they have (D14), e.g. "You must confirm the order:
+ * Who must act on the order and how long they have, e.g. "You must confirm the order:
  * 31h 12m left, then this order is cancelled". The viewer's own turn is highlighted with an icon
  * and the words "You must", never by colour alone.
  */

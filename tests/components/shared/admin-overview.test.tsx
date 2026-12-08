@@ -17,7 +17,7 @@ import { makeStats } from "../../helpers/orders";
 
 const base = { registeredUsers: 10, sellerCount: 4, buyerCount: 5 };
 
-describe("AdminOverview order figures (get_order_stats, D12)", () => {
+describe("AdminOverview order figures (get_order_stats)", () => {
   it("shows real order counts and GMV", () => {
     render(
       <AdminOverview
