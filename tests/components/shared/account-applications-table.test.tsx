@@ -19,6 +19,7 @@ const baseRow: AccountApplication = {
   businessName: "Silva Farms",
   district: "Kandy",
   mobile: "0771234567",
+  nic: "853400937V",
   description: "Organic vegetable grower.",
   verificationStatus: "pending",
   rejectionReason: "",
@@ -50,6 +51,7 @@ describe("AccountApplicationsTable", () => {
     expect(within(dialog).getByText("Silva Farms")).toBeInTheDocument();
     expect(within(dialog).getByText(/sena silva/i)).toBeInTheDocument();
     expect(within(dialog).getByText("0771234567")).toBeInTheDocument();
+    expect(within(dialog).getByText("853400937V")).toBeInTheDocument();
     expect(within(dialog).getByText("Kandy")).toBeInTheDocument();
     expect(within(dialog).getByText("Organic vegetable grower.")).toBeInTheDocument();
 

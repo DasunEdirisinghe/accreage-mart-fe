@@ -202,6 +202,7 @@ export function AccountApplicationsTable({ rows }: { rows: AccountApplication[] 
               <div className="space-y-3 text-sm">
                 <Field label="Contact" value={`${reviewing.fullName} · ${reviewing.email}`} />
                 <Field label="Mobile" value={reviewing.mobile || "—"} />
+                <Field label="NIC number" value={reviewing.nic || "—"} />
                 <Field label="Role" value={reviewing.role} className="capitalize" />
                 <Field label="District" value={reviewing.district} />
                 <Field label="Business description" value={reviewing.description || "—"} />

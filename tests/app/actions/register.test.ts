@@ -22,7 +22,8 @@ const BUYER_FIELDS = {
   fullName: "A B Perera",
   businessName: "Perera Hotels",
   email: "perera@x.lk",
-  mobile: "+94 77 123 4567",
+  mobile: "+94771234567",
+  nic: "853400937v",
   district: "Colombo",
   buyerType: "Hotel",
   terms: "on",
@@ -40,6 +41,29 @@ describe("register", () => {
   it("requires a buyer type for a buyer", async () => {
     const result = await register({}, form({ ...BUYER_FIELDS, buyerType: "" }));
     expect(result.error).toMatch(/buyer type/i);
+  });
+
+  it("rejects a number with spaces before calling the backend", async () => {
+    const result = await register({}, form({ ...BUYER_FIELDS, mobile: "077 123 4567" }));
+    expect(result.error).toMatch(/valid Sri Lankan number/i);
+    expect(result.inputs?.mobile).toBe("077 123 4567");
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing or badly shaped NIC before calling the backend", async () => {
+    for (const nic of ["", "85340093V", "853400937A", "19853400093", "1985340009370"]) {
+      const result = await register({}, form({ ...BUYER_FIELDS, nic }));
+      expect(result.error).toMatch(/valid NIC number/i);
+      expect(result.inputs?.nic).toBe(nic);
+    }
+    expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it("sends the NIC with an uppercase suffix", async () => {
+    mockFetch.mockResolvedValueOnce(json({ ok: true }));
+    await register({}, form(BUYER_FIELDS));
+    const [, init] = mockFetch.mock.calls[0];
+    expect((init as { body: Record<string, unknown> }).body).toMatchObject({ nic: "853400937V" });
   });
 
   it("posts a buyer registration and reports sent + dev link", async () => {
@@ -66,12 +90,14 @@ describe("register", () => {
         businessName: "Green Farms",
         email: "green@x.lk",
         mobile: "0771234567",
+        nic: "198534000937",
         district: "Kandy",
         terms: "on",
       }),
     );
-    const [method] = mockFetch.mock.calls[0];
+    const [method, init] = mockFetch.mock.calls[0];
     expect(method).toBe("accreage_mart.api.auth.register_seller");
+    expect((init as { body: Record<string, unknown> }).body).toMatchObject({ mobile: "+94771234567", nic: "198534000937" });
   });
 
   it("surfaces a backend duplicate-email error", async () => {

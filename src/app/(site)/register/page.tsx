@@ -122,9 +122,13 @@ export default function RegisterPage() {
                 <Input id="email" name="email" type="email" placeholder="you@business.lk" defaultValue={state.inputs?.email} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="mobile">Mobile (for SMS alerts)</Label>
-                <Input id="mobile" name="mobile" type="tel" placeholder="+94 7X XXX XXXX" defaultValue={state.inputs?.mobile} required />
+                <Label htmlFor="mobile">Mobile</Label>
+                <Input id="mobile" name="mobile" type="tel" placeholder="0771234567 or +94771234567" defaultValue={state.inputs?.mobile} required />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="nic">NIC number</Label>
+              <Input id="nic" name="nic" placeholder="853400937V or 198534000937" defaultValue={state.inputs?.nic} required />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">

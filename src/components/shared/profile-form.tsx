@@ -82,7 +82,7 @@ export function ProfileForm() {
                   <Input type="email" defaultValue={user.email} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Phone (SMS alerts)</Label>
+                  <Label>Mobile</Label>
                   <Input defaultValue={user.phone} />
                 </div>
               </div>

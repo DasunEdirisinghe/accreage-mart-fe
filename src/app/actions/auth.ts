@@ -8,6 +8,8 @@ import { frappeFetch, frappeLogin, frappeLogout } from "@/lib/frappe";
 import { frappeErrorMessage } from "@/lib/frappe-error";
 import { AUTH_METHODS } from "@/lib/methods";
 import { sanitizeNext } from "@/lib/next-param";
+import { NIC_ERROR, normalizeNic } from "@/lib/nic";
+import { normalizePhone, PHONE_ERROR } from "@/lib/phone";
 import { getSession, type PrimaryRole } from "@/lib/session";
 
 interface UserInfo {
@@ -313,7 +315,8 @@ const registerSchema = z
     fullName: z.string().min(2, "Enter your full name"),
     businessName: z.string().min(2, "Enter your business name"),
     email: z.string().email("Enter a valid email"),
-    mobile: z.string().min(6, "Enter a mobile number"),
+    mobile: z.string().refine((v) => normalizePhone(v) !== null, PHONE_ERROR),
+    nic: z.string().refine((v) => normalizeNic(v) !== null, NIC_ERROR),
     district: z.string().min(1, "Select a district"),
     buyerType: z.string().optional(),
     description: z.string().optional(),
@@ -332,6 +335,7 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
     businessName: (formData.get("businessName") as string | null)?.trim() ?? "",
     email: (formData.get("email") as string | null)?.trim() ?? "",
     mobile: (formData.get("mobile") as string | null)?.trim() ?? "",
+    nic: (formData.get("nic") as string | null)?.trim() ?? "",
     district: formData.get("district") ?? "",
     buyerType: formData.get("buyerType") ?? undefined,
     description: formData.get("description") ?? undefined,
@@ -344,12 +348,15 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
     businessName: raw.businessName,
     email: raw.email,
     mobile: raw.mobile,
+    nic: raw.nic,
   };
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Check the form and try again.", inputs };
   }
 
   const d = parsed.data;
+  const mobile = normalizePhone(d.mobile);
+  const nic = normalizeNic(d.nic);
   const method = d.role === "buyer" ? AUTH_METHODS.REGISTER_BUYER : AUTH_METHODS.REGISTER_SELLER;
   const body =
     d.role === "buyer"
@@ -357,7 +364,8 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
           full_name: d.fullName,
           business_name: d.businessName,
           email: d.email,
-          mobile: d.mobile,
+          mobile,
+          nic,
           district: d.district,
           buyer_type: d.buyerType,
         }
@@ -365,7 +373,8 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
           full_name: d.fullName,
           business_name: d.businessName,
           email: d.email,
-          mobile: d.mobile,
+          mobile,
+          nic,
           district: d.district,
           description: d.description ?? "",
         };

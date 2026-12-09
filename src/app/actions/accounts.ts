@@ -16,6 +16,8 @@ export interface AccountApplication {
   businessName: string;
   district: string;
   mobile: string;
+  /** Empty for accounts registered without one. */
+  nic: string;
   description: string;
   verificationStatus: VerificationStatus;
   rejectionReason: string;

@@ -131,48 +131,50 @@ export function SiteHeader() {
                       No notifications yet.
                     </p>
                   )}
-                  {notifications.slice(0, 10).map((n) => {
-                    const href = resolveNotificationLink(n.documentType, n.documentName, user.role);
-                    const row = (
-                      <div className="flex items-start gap-2 px-2 py-2 text-sm">
-                        <span
-                          className={cn(
-                            "mt-1.5 h-2 w-2 shrink-0 rounded-full",
-                            n.read ? "bg-muted" : "bg-accent"
-                          )}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className={cn("leading-snug font-medium", n.read && "text-muted-foreground")}>
-                            {n.subject || n.message}
-                          </p>
-                          {n.message && n.message !== n.subject && (
-                            <p
-                              className={cn(
-                                "mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground"
-                              )}
-                            >
-                              {n.message}
+                  <div className="max-h-[min(24rem,calc(100vh-12rem))] overflow-y-auto overscroll-contain">
+                    {notifications.slice(0, 10).map((n) => {
+                      const href = resolveNotificationLink(n.documentType, n.documentName, user.role);
+                      const row = (
+                        <div className="flex items-start gap-2 px-2 py-2 text-sm">
+                          <span
+                            className={cn(
+                              "mt-1.5 h-2 w-2 shrink-0 rounded-full",
+                              n.read ? "bg-muted" : "bg-accent"
+                            )}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className={cn("leading-snug font-medium", n.read && "text-muted-foreground")}>
+                              {n.subject || n.message}
                             </p>
-                          )}
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">{timeAgo(n.createdAt)}</p>
+                            {n.message && n.message !== n.subject && (
+                              <p
+                                className={cn(
+                                  "mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground"
+                                )}
+                              >
+                                {n.message}
+                              </p>
+                            )}
+                            <p className="mt-0.5 text-[11px] text-muted-foreground">{timeAgo(n.createdAt)}</p>
+                          </div>
                         </div>
-                      </div>
-                    );
-                    return href ? (
-                      <Link
-                        key={n.id}
-                        href={href}
-                        className="block rounded-sm hover:bg-secondary"
-                        onClick={() => handleNotificationClick(n)}
-                      >
-                        {row}
-                      </Link>
-                    ) : (
-                      <div key={n.id} onClick={() => handleNotificationClick(n)}>
-                        {row}
-                      </div>
-                    );
-                  })}
+                      );
+                      return href ? (
+                        <Link
+                          key={n.id}
+                          href={href}
+                          className="block rounded-sm hover:bg-secondary"
+                          onClick={() => handleNotificationClick(n)}
+                        >
+                          {row}
+                        </Link>
+                      ) : (
+                        <div key={n.id} onClick={() => handleNotificationClick(n)}>
+                          {row}
+                        </div>
+                      );
+                    })}
+                  </div>
                   {notifications.length > 0 && (
                     <>
                       <DropdownMenuSeparator />
